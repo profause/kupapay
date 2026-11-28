@@ -10,7 +10,7 @@ import (
 
 type Rate struct {
 	ID        uuid.UUID
-	BaseRate  decimal.Decimal `json:"baseRate" validate:"omitempty"`
+	CrossRate decimal.Decimal `json:"crossRate" validate:"omitempty"`
 	BuyRate   decimal.Decimal `json:"buyRate"`
 	MidRate   decimal.Decimal `json:"midRate"`
 	SellRate  decimal.Decimal `json:"sellRate"`
@@ -23,7 +23,7 @@ type Rate struct {
 type RateModel struct {
 	bun.BaseModel `bun:"table:rates,alias:auth_client"`
 	ID            uuid.UUID       `bun:"id,pk,type:uuid,default:gen_random_uuid()"`
-	BaseRate      decimal.Decimal `bun:"base_rate,nullzero,type:numeric" json:"baseRate"`
+	CrossRate     decimal.Decimal `bun:"cross_rate,nullzero,type:numeric" json:"baseRate"`
 	BuyRate       decimal.Decimal `bun:"buy_rate,nullzero,type:numeric" json:"buy"`
 	MidRate       decimal.Decimal `bun:"mid_rate,nullzero,type:numeric" json:"mid"`
 	SellRate      decimal.Decimal `bun:"sell_rate,nullzero,type:numeric" json:"sell"`
@@ -35,12 +35,13 @@ type RateModel struct {
 
 func (model *RateModel) toRate() *Rate {
 	return &Rate{
-		ID:       model.ID,
-		BaseRate: model.BaseRate,
-		BuyRate:  model.BuyRate,
-		MidRate:  model.MidRate,
-		SellRate: model.SellRate,
-		//Direction: model.Direction,
+		ID:        model.ID,
+		CrossRate: model.CrossRate,
+		BuyRate:   model.BuyRate,
+		MidRate:   model.MidRate,
+		SellRate:  model.SellRate,
+		Margin:    model.Margin,
+		Direction: model.Direction,
 		CreatedAt: model.CreatedAt,
 		UpdatedAt: model.UpdatedAt,
 	}
