@@ -49,6 +49,30 @@ definitions:
         example: Bearer
         type: string
     type: object
+  user.User:
+    properties:
+      id:
+        type: string
+      identifier:
+        type: string
+      mobileNumber:
+        type: string
+      name:
+        type: string
+    type: object
+  user.UserRequest:
+    properties:
+      identifier:
+        type: string
+      mobileNumber:
+        type: string
+      name:
+        type: string
+    required:
+    - identifier
+    - mobileNumber
+    - name
+    type: object
 info:
   contact: {}
   description: API documentation for KupaPay. Protected /api/v1 routes accept an API
@@ -135,30 +159,160 @@ paths:
       summary: Create a JWT
       tags:
       - auth
-  /health:
+  /api/v1/users:
     get:
-      description: Returns the current health status of the API.
       produces:
       - application/json
       responses:
         "200":
-          description: API is healthy
+          description: OK
           schema:
             allOf:
             - $ref: '#/definitions/apiresponse.SuccessDoc'
             - properties:
                 data:
-                  additionalProperties:
-                    type: string
-                  type: object
+                  items:
+                    $ref: '#/definitions/user.User'
+                  type: array
               type: object
-        "500":
-          description: Internal Server Error
+      summary: List users
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: User details
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/user.UserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/user.User'
+              type: object
+        "400":
+          description: Bad Request
           schema:
             $ref: '#/definitions/apiresponse.FailureDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Create a user
+      tags:
+      - users
+  /api/v1/users/{id}:
+    delete:
+      parameters:
+      - description: User UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/apiresponse.SuccessDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Delete a user
+      tags:
+      - users
+    get:
+      parameters:
+      - description: User UUID or identifier
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/user.User'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Get a user by ID or identifier
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: User UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated user details
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/user.UserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/user.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Update a user
+      tags:
+      - users
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/apiresponse.SuccessDoc'
       summary: Check API health
       tags:
-      - health
+      - Infrastructure
 securityDefinitions:
   ApiKeyAuth:
     in: header

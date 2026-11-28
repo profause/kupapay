@@ -1,4 +1,4 @@
-//go:generate go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g main.go -d .,../../internal/auth,../../pkg/apiresponse -o ../../docs
+//go:generate go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g main.go -d .,../../internal/auth,../../internal/user,../../pkg/apiresponse -o ../../docs
 
 package main
 

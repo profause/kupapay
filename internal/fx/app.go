@@ -3,6 +3,7 @@ package fx
 import (
 	"github.com/profause/kupapay/internal/auth"
 	"github.com/profause/kupapay/internal/rate"
+	"github.com/profause/kupapay/internal/user"
 	"go.uber.org/fx"
 )
 
@@ -10,4 +11,5 @@ var AppModule = fx.Module("app",
 	InfraModule,
 	auth.Module,
 	rate.Module,
+	user.Module,
 )

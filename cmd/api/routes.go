@@ -10,6 +10,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/recover"
 	"github.com/profause/kupapay/internal/auth"
 	"github.com/profause/kupapay/internal/rate"
+	"github.com/profause/kupapay/internal/user"
 	"github.com/profause/kupapay/pkg/apiresponse"
 	"github.com/profause/kupapay/pkg/config"
 	"github.com/profause/kupapay/pkg/logger"
@@ -24,6 +25,7 @@ func registerRoutes(
 	authHandler *auth.Handler,
 	rateLimiter *ratelimit.Middleware,
 	rateHandler *rate.Handler,
+	userHandler *user.Handler,
 ) *fiber.App {
 	app := fiber.New(fiber.Config{
 		AppName:     cfg.App.Name,
@@ -71,6 +73,7 @@ func registerRoutes(
 	mountables := []routing.Mountable{
 		authHandler,
 		rateHandler,
+		userHandler,
 	}
 	for _, m := range mountables {
 		m.Mount(surfaces)
