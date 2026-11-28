@@ -53,3 +53,16 @@ func TestLoadAcceptsLegacyJWTExpirationMinutes(t *testing.T) {
 		t.Fatalf("JWT.ExpiresIn = %s, want %s", got, time.Hour)
 	}
 }
+
+func TestLoadFrankfurterURLFromEnv(t *testing.T) {
+	const want = "https://api.frankfurter.dev/v2"
+	t.Setenv("FRANKFURTER_URL", want)
+
+	cfg := NewService()
+	if err := cfg.Load(); err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+	if got := cfg.GetFrankFurterConfig().URL; got != want {
+		t.Fatalf("Frankfurter URL = %q, want %q", got, want)
+	}
+}

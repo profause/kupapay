@@ -9,6 +9,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/gofiber/fiber/v3/middleware/recover"
 	"github.com/profause/kupapay/internal/auth"
+	"github.com/profause/kupapay/internal/rate"
 	"github.com/profause/kupapay/pkg/apiresponse"
 	"github.com/profause/kupapay/pkg/config"
 	"github.com/profause/kupapay/pkg/logger"
@@ -22,6 +23,7 @@ func registerRoutes(
 	authMiddleware *auth.Middleware,
 	authHandler *auth.Handler,
 	rateLimiter *ratelimit.Middleware,
+	rateHandler *rate.Handler,
 ) *fiber.App {
 	app := fiber.New(fiber.Config{
 		AppName:     cfg.App.Name,
@@ -68,6 +70,7 @@ func registerRoutes(
 	// Every handler that owns HTTP routes goes here.
 	mountables := []routing.Mountable{
 		authHandler,
+		rateHandler,
 	}
 	for _, m := range mountables {
 		m.Mount(surfaces)

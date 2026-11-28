@@ -1,3 +1,4 @@
 .env
 tmp/*
 tmp/
+tmp/build-errors.log

@@ -24,18 +24,7 @@ type Surfaces struct {
 	JWT fiber.Router
 	// SecretKey is the external merchant surface — secret-key auth by
 	// default; X-Jwt-Auth: true falls through to JWT internally.
-	SecretKey fiber.Router
-	// SystemAdmin is the super-admin surface with JWT + system-admin guard,
-	// pre-composed because multiple handlers mount admin-only routes on it.
-	SystemAdmin fiber.Router
-	// Webhooks is the unauthenticated provider-callback surface. Each inbound
-	// webhook adapter authenticates its own provider request.
 	Webhooks fiber.Router
-	// InternalService is the service-to-service surface: trusted peers (nexus)
-	// authenticated by a shared secret rather than by a user or company
-	// principal. Routes here carry no authctx.Principal, so they name the
-	// resource they act on in the path.
-	InternalService fiber.Router
 }
 
 // Mountable is implemented by handlers that want to mount routes onto the
@@ -53,24 +42,11 @@ type Config struct {
 	App *fiber.App
 
 	// Group prefixes.
-	PublicGroup      string // e.g. "/internal/v2"
-	JWTGroup         string // e.g. "/internal/v2"
-	SecretKeyGroup   string // e.g. "/api/v2"
-	SystemAdminGroup string // e.g. "/internal/v2/admin"
-	WebhookGroup     string // e.g. "/atlas-webhook/v2"
-	// InternalServiceGroup carries a v1 in its name for a reason that is not
-	// versioning: it is a contract with the caller so a peer service moves onto
-	// atlas by repointing its base URL and changing no code. It is not a
-	// dashboard surface, and it is not something RewriteV1ToV2 should ever
-	// collapse.
-	InternalServiceGroup string // e.g. "/intersystem/v2"
+	PublicGroup  string // e.g. "/api/v1"
+	JWTGroup     string // e.g. "/api/v1"
+	WebhookGroup string // e.g. "/webhook/v1"
 
-	// Middlewares. Nil means "no middleware for that surface" — useful for
-	// tests; production wires them all.
-	JWTMiddleware             fiber.Handler
-	SecretKeyMiddleware       fiber.Handler
-	SystemAdminMiddleware     fiber.Handler
-	InternalServiceMiddleware fiber.Handler
+	JWTMiddleware fiber.Handler
 }
 
 // NewSurfaces builds the Surfaces. Middleware is attached to routes registered
@@ -82,20 +58,10 @@ func NewSurfaces(cfg Config) *Surfaces {
 		return &Surfaces{}
 	}
 
-	systemAdminGroup := cfg.SystemAdminGroup
-	if systemAdminGroup == "" {
-		systemAdminGroup = cfg.JWTGroup
-	}
-
 	return &Surfaces{
-		Public:      newScopedRouter(cfg.App, cfg.PublicGroup),
-		JWT:         newScopedRouter(cfg.App, cfg.JWTGroup, cfg.JWTMiddleware),
-		SecretKey:   newScopedRouter(cfg.App, cfg.SecretKeyGroup, cfg.SecretKeyMiddleware),
-		SystemAdmin: newScopedRouter(cfg.App, systemAdminGroup, cfg.JWTMiddleware, cfg.SystemAdminMiddleware),
-		Webhooks:    newScopedRouter(cfg.App, cfg.WebhookGroup),
-		InternalService: newScopedRouter(
-			cfg.App, cfg.InternalServiceGroup, cfg.InternalServiceMiddleware,
-		),
+		Public:   newScopedRouter(cfg.App, cfg.PublicGroup),
+		JWT:      newScopedRouter(cfg.App, cfg.JWTGroup, cfg.JWTMiddleware),
+		Webhooks: newScopedRouter(cfg.App, cfg.WebhookGroup),
 	}
 }
 

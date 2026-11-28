@@ -28,16 +28,16 @@ const (
 
 // Config holds all configuration for the application
 type Config struct {
-	App       AppConfig
-	JWT       JWTConfig
-	Database  DatabaseConfig
-	Redis     RedisConfig
-	Cache     CacheConfig
-	Logger    LoggerConfig
-	CORS      CORSConfig
-	Queue     QueueConfig
-	Passkey   PasskeyConfig
-	RateLimit RateLimitConfig
+	App         AppConfig
+	JWT         JWTConfig
+	Database    DatabaseConfig
+	Redis       RedisConfig
+	Cache       CacheConfig
+	Logger      LoggerConfig
+	CORS        CORSConfig
+	Queue       QueueConfig
+	RateLimit   RateLimitConfig
+	FrankFurter FrankFurterConfig `mapstructure:"frankfurter"`
 }
 
 // AppConfig holds application configuration
@@ -243,26 +243,14 @@ type QueueConfig struct {
 	Concurrency int
 }
 
-type PasskeyConfig struct {
-	Admin  PasskeyAppConfig
-	Client PasskeyAppConfig
-}
-
-// PasskeyAppConfig is one relying-party profile (one frontend app).
-type PasskeyAppConfig struct {
-	RPID        string
-	DisplayName string
-	Origins     []string
-}
-
-// Configured reports whether this profile has been set up (either field present).
-func (c PasskeyAppConfig) Configured() bool {
-	return strings.TrimSpace(c.RPID) != "" || len(c.Origins) > 0
+type FrankFurterConfig struct {
+	URL string
 }
 
 type Service interface {
 	Get() *Config
 	Load() error
+	GetFrankFurterConfig() *FrankFurterConfig
 }
 
 // Service provides configuration management
@@ -443,6 +431,10 @@ func (s *service) Load() error {
 	}
 	if err := v.BindEnv("queue.concurrency", "QUEUE_CONCURRENCY"); err != nil {
 		return fmt.Errorf("error binding queue.concurrency env var: %w", err)
+	}
+
+	if err := v.BindEnv("frankfurter.url", "FRANKFURTER_URL"); err != nil {
+		return fmt.Errorf("error binding frankfurter.url env var: %w", err)
 	}
 
 	// Optionally merge config.yaml if it exists (env vars can be referenced using ${VAR:-default})
@@ -647,7 +639,7 @@ func (s *service) setDefaults(v *viper.Viper) {
 	v.SetDefault("queue.backend", "sqs")
 	v.SetDefault("queue.redisaddr", "localhost:6379")
 	v.SetDefault("queue.concurrency", 10)
-
+	v.SetDefault("frankfurter.url", "")
 }
 
 func normalizeJWTExpiration(value any) (string, error) {
@@ -725,4 +717,7 @@ func (s *service) IsTest() bool {
 // IsSandbox returns true if environment is the merchant/partner sandbox.
 func (s *service) IsSandbox() bool {
 	return s.config.App.Env == SandboxEnvironment
+}
+func (s *service) GetFrankFurterConfig() *FrankFurterConfig {
+	return &s.config.FrankFurter
 }

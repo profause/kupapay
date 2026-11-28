@@ -10,6 +10,7 @@ import (
 	"github.com/profause/kupapay/pkg/database"
 	"github.com/profause/kupapay/pkg/env"
 	"github.com/profause/kupapay/pkg/logger"
+	"github.com/profause/kupapay/pkg/providers/frankfurter"
 	"github.com/profause/kupapay/pkg/ratelimit"
 	"github.com/profause/kupapay/pkg/validation"
 	"go.uber.org/fx"
@@ -18,6 +19,7 @@ import (
 var InfraModule = fx.Module("infra",
 	validation.Module,
 	fx.Provide(
+		frankfurter.New,
 		// Config
 		func() (*config.Config, error) {
 			svc := config.NewService()

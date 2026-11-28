@@ -42,6 +42,13 @@ func NewStore(db *database.PostgresSQL) (*Store, error) {
 	return store, nil
 }
 
+func (s *Store) BeginTx(ctx context.Context, fn func(ctx context.Context, tx bun.Tx) error) error {
+	if s == nil || s.db == nil {
+		return errors.New("database is required")
+	}
+	return s.db.RunInTx(ctx, nil, fn)
+}
+
 func (s *Store) Create(ctx context.Context, client Client) error {
 	model := &clientModel{
 		Username:     client.Username,

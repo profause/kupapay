@@ -12,22 +12,16 @@ import (
 func TestNewSurfacesMountsCustomerAndSystemAdminPrefixesSeparately(t *testing.T) {
 	app := fiber.New()
 	s := NewSurfaces(Config{
-		App:                   app,
-		PublicGroup:           "/internal/v2",
-		JWTGroup:              "/internal/v2",
-		SecretKeyGroup:        "/api/v2",
-		SystemAdminGroup:      "/internal/v2/admin",
-		WebhookGroup:          "/webhooks",
-		JWTMiddleware:         markMiddleware("jwt"),
-		SecretKeyMiddleware:   markMiddleware("sk"),
-		SystemAdminMiddleware: markMiddleware("system-admin"),
+		App:           app,
+		PublicGroup:   "/api/v1",
+		JWTGroup:      "/api/v1",
+		WebhookGroup:  "/webhooks",
+		JWTMiddleware: markMiddleware("jwt"),
 	})
 
 	s.Public.Get("/auth/login", routeName("public"))
 	s.JWT.Get("/users/me", routeName("jwt"))
 	s.JWT.Query("/users/search", routeName("jwt-query"))
-	s.SecretKey.Get("/wallets", routeName("secret-key"))
-	s.SystemAdmin.Get("/settings", routeName("system-admin"))
 	s.Webhooks.Post("/provider/topic", routeName("webhook"))
 
 	tests := []struct {
@@ -104,17 +98,14 @@ func TestNewSurfacesMountsCustomerAndSystemAdminPrefixesSeparately(t *testing.T)
 func TestNewSurfacesIsolatesTheInternalServiceSurface(t *testing.T) {
 	app := fiber.New()
 	s := NewSurfaces(Config{
-		App:                       app,
-		PublicGroup:               "/internal/v2",
-		JWTGroup:                  "/internal/v2",
-		InternalServiceGroup:      "/intersystem/v2",
-		JWTMiddleware:             markMiddleware("jwt"),
-		InternalServiceMiddleware: markMiddleware("service-token"),
+		App:           app,
+		PublicGroup:   "/api/v1",
+		JWTGroup:      "/api/v1",
+		JWTMiddleware: markMiddleware("jwt"),
 	})
 
 	s.Public.Get("/auth/login", routeName("public"))
 	s.JWT.Get("/users/me", routeName("jwt"))
-	s.InternalService.Get("/compliance/companies/:companyId/kyc-documents", routeName("service"))
 
 	tests := []struct {
 		path string
