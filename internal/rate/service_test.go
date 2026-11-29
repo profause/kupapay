@@ -120,6 +120,22 @@ func TestExchangeUsesBaseCurrencyRateOfOne(t *testing.T) {
 	}
 }
 
+func TestExchangePersistsIdentityRateWithID(t *testing.T) {
+	store := &rateRepositoryStub{getErr: sql.ErrNoRows}
+	svc := &service{store: store}
+
+	got, err := svc.Exchange(context.Background(), "USD", "USD")
+	if err != nil {
+		t.Fatalf("Exchange() error = %v", err)
+	}
+	if got.ID == uuid.Nil {
+		t.Fatal("Exchange() returned identity rate without ID")
+	}
+	if len(store.savedRates) != 1 || store.savedRates[0].ID != got.ID {
+		t.Fatalf("saved rates = %+v, returned ID = %s", store.savedRates, got.ID)
+	}
+}
+
 func TestExchangeReturnsErrorWhenQuoteIsMissing(t *testing.T) {
 	rates := []frankfurter.RateObject{
 		{Base: "USD", Quote: "GHS", Rate: 11.8117},
@@ -138,6 +154,7 @@ func TestExchangeReturnsCachedRateBeforeStoreAndProvider(t *testing.T) {
 	client := &rateClientStub{err: errors.New("provider should not be called")}
 	svc, mc := newTestService(t, store, client)
 	want := &RateModel{
+		ID:        uuid.New(),
 		Direction: "GHS_XOF",
 		CrossRate: decimal.NewFromInt(50),
 	}
@@ -157,6 +174,7 @@ func TestExchangeReturnsCachedRateBeforeStoreAndProvider(t *testing.T) {
 func TestExchangeReadsStoreAndCachesRate(t *testing.T) {
 	store := &rateRepositoryStub{
 		rate: &Rate{
+			ID:        uuid.New(),
 			Direction: "GHS_XOF",
 			CrossRate: decimal.NewFromInt(50),
 		},

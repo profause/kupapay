@@ -49,6 +49,146 @@ definitions:
         example: Bearer
         type: string
     type: object
+  fees.Fee:
+    properties:
+      direction:
+        type: string
+      id:
+        type: string
+      paymentMethod:
+        example: GLOBAL,BANK,MOBILEMONEY
+        type: string
+      ranges:
+        items:
+          $ref: '#/definitions/fees.FeeRange'
+        type: array
+      type:
+        example: RANGE,FIXED,PERCENT
+        type: string
+      value:
+        type: number
+    type: object
+  fees.FeeRange:
+    properties:
+      id:
+        type: string
+      maximumAmount:
+        type: number
+      minimumAmount:
+        type: number
+      type:
+        example: FIXED,PERCENT
+        type: string
+      value:
+        type: number
+    type: object
+  fees.FeeRangeRequest:
+    properties:
+      maximumAmount:
+        type: number
+      minimumAmount:
+        type: number
+      type:
+        example: FIXED,PERCENT
+        type: string
+      value:
+        type: number
+    required:
+    - type
+    type: object
+  fees.FeeRequest:
+    properties:
+      direction:
+        type: string
+      paymentMethod:
+        type: string
+      ranges:
+        items:
+          $ref: '#/definitions/fees.FeeRangeRequest'
+        type: array
+      type:
+        type: string
+      value:
+        type: number
+    required:
+    - direction
+    - paymentMethod
+    - type
+    type: object
+  quote.GetQuoteDTO:
+    properties:
+      amount:
+        type: number
+      destinationCcy:
+        type: string
+      identifier:
+        type: string
+      sourceCcy:
+        type: string
+    required:
+    - amount
+    - destinationCcy
+    - identifier
+    - sourceCcy
+    type: object
+  quote.GetQuoteResponse:
+    properties:
+      amount:
+        type: number
+      direction:
+        type: string
+      exchangeRate:
+        type: number
+      expiresAt:
+        type: string
+      fee:
+        type: number
+      identifier:
+        type: string
+    required:
+    - amount
+    - identifier
+    type: object
+  quote.Quote:
+    properties:
+      amount:
+        type: number
+      createdAt:
+        type: string
+      direction:
+        type: string
+      expiresAt:
+        type: string
+      fees:
+        $ref: '#/definitions/fees.Fee'
+      id:
+        type: string
+      identifier:
+        type: string
+      rate:
+        $ref: '#/definitions/rate.Rate'
+      updatedAt:
+        type: string
+    type: object
+  rate.Rate:
+    properties:
+      buyRate:
+        type: number
+      createdAt:
+        type: string
+      crossRate:
+        type: number
+      direction:
+        type: string
+      id:
+        type: string
+      midRate:
+        type: number
+      sellRate:
+        type: number
+      updatedAt:
+        type: string
+    type: object
   user.User:
     properties:
       id:
@@ -159,6 +299,290 @@ paths:
       summary: Create a JWT
       tags:
       - auth
+  /api/v1/fees:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/fees.Fee'
+                  type: array
+              type: object
+      summary: List fees
+      tags:
+      - fees
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Fee details
+        in: body
+        name: fee
+        required: true
+        schema:
+          $ref: '#/definitions/fees.FeeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/fees.Fee'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Create a fee
+      tags:
+      - fees
+  /api/v1/fees/{id}:
+    delete:
+      parameters:
+      - description: Fee UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/apiresponse.SuccessDoc'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Delete a fee
+      tags:
+      - fees
+    get:
+      parameters:
+      - description: Fee UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/fees.Fee'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Get a fee by ID
+      tags:
+      - fees
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Fee UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated fee details
+        in: body
+        name: fee
+        required: true
+        schema:
+          $ref: '#/definitions/fees.FeeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/fees.Fee'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Update a fee
+      tags:
+      - fees
+  /api/v1/quotes:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/quote.Quote'
+                  type: array
+              type: object
+      summary: List active exchange quotes
+      tags:
+      - quotes
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Quote request
+        in: body
+        name: quote
+        required: true
+        schema:
+          $ref: '#/definitions/quote.GetQuoteDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/quote.GetQuoteResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Create an exchange quote
+      tags:
+      - quotes
+  /api/v1/quotes/{id}:
+    delete:
+      parameters:
+      - description: Quote UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/apiresponse.SuccessDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Delete an exchange quote
+      tags:
+      - quotes
+    get:
+      parameters:
+      - description: Quote UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/quote.Quote'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Get an exchange quote
+      tags:
+      - quotes
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Quote UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated quote request
+        in: body
+        name: quote
+        required: true
+        schema:
+          $ref: '#/definitions/quote.GetQuoteDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/quote.Quote'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Refresh an exchange quote
+      tags:
+      - quotes
   /api/v1/users:
     get:
       produces:

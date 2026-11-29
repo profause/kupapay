@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/profause/kupapay/pkg/cache"
 	"github.com/profause/kupapay/pkg/logger"
 	"github.com/profause/kupapay/pkg/providers/frankfurter"
@@ -85,9 +86,9 @@ func (s *service) Exchange(ctx context.Context, sourceCcy, destinationCcy string
 		var cached RateModel
 		err := s.cache.GetJSON(ctx, cacheKey, &cached)
 		switch {
-		case err == nil:
+		case err == nil && cached.ID != uuid.Nil:
 			return cached.toRate(), nil
-		case !errors.Is(err, cache.ErrKeyNotFound):
+		case err != nil && !errors.Is(err, cache.ErrKeyNotFound):
 			s.logCacheError("read", cacheKey, err)
 		}
 	}
@@ -108,7 +109,11 @@ func (s *service) Exchange(ctx context.Context, sourceCcy, destinationCcy string
 	}
 
 	if sourceCcy == destinationCcy {
-		rate := rateFromDecimal(decimal.NewFromInt(1), direction).toRate()
+		rateModel := rateFromDecimal(decimal.NewFromInt(1), direction)
+		if err := s.persistRate(ctx, rateModel); err != nil {
+			return nil, fmt.Errorf("persist identity exchange rate: %w", err)
+		}
+		rate := rateModel.toRate()
 		s.cacheRate(ctx, cacheKey, rate)
 		return rate, nil
 	}
@@ -243,6 +248,7 @@ func rateFromDecimal(crossRate decimal.Decimal, direction string) *RateModel {
 	).Round(2)
 
 	return &RateModel{
+		ID:        uuid.New(),
 		CrossRate: crossRate,
 		BuyRate:   buyRate,
 		MidRate:   midRate,
