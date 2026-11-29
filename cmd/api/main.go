@@ -13,6 +13,7 @@ import (
 	"github.com/profause/kupapay/internal/fx"
 	"github.com/profause/kupapay/pkg/apiresponse"
 	"github.com/profause/kupapay/pkg/env"
+	"github.com/shopspring/decimal"
 	uberfx "go.uber.org/fx"
 )
 
@@ -28,6 +29,8 @@ import (
 // @name Authorization
 // @description Use the value "Bearer <token>".
 func main() {
+	configureDecimalJSON()
+
 	if err := godotenv.Load(); err != nil {
 		fmt.Println(".env not found")
 	}
@@ -40,46 +43,11 @@ func main() {
 	app.Run()
 }
 
-// func registerRoutes(authService *auth.Service) *fiber.App {
-// 	app := fiber.New(fiber.Config{
-// 		AppName:      env.GetString("APP_NAME", "kupapay"),
-// 		ErrorHandler: apiErrorHandler,
-// 	})
-// 	app.Use(cors.New(cors.Config{
-// 		AllowHeaders: []string{
-// 			fiber.HeaderOrigin,
-// 			fiber.HeaderContentType,
-// 			fiber.HeaderAccept,
-// 			fiber.HeaderAuthorization,
-// 			"X-API-Key",
-// 		},
-// 	}))
-// 	app.Use("/api/v1", authService.Middleware())
-
-// 	app.Post("/api/v1/auth/signup", authService.SignUp)
-// 	app.Post("/api/v1/auth/token", authService.CreateToken)
-
-// 	// Health Check
-// 	app.Get("/health", healthCheck)
-
-// 	app.Use(swagger.New(swagger.Config{
-// 		FilePath:    "swagger/doc.json",
-// 		Path:        "swagger",
-// 		Title:       "KupaPay API Documentation",
-// 		FileContent: []byte(docs.SwaggerInfo.ReadDoc()),
-// 	}))
-
-// 	return app
-// }
-
-// healthCheck godoc
-// @Summary      Check API health
-// @Description  Returns the current health status of the API.
-// @Tags         health
-// @Produce      json
-// @Success      200 {object} apiresponse.SuccessDoc{data=map[string]string} "API is healthy"
-// @Failure      500 {object} apiresponse.FailureDoc
-// @Router       /health [get]
+// configureDecimalJSON makes decimal values encode as JSON numbers instead of
+// quoted strings. It must run once before any response is written.
+func configureDecimalJSON() {
+	decimal.MarshalJSONWithoutQuotes = true
+}
 
 func apiErrorHandler(c fiber.Ctx, err error) error {
 	status := fiber.StatusInternalServerError

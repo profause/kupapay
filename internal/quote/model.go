@@ -95,6 +95,7 @@ type GetQuoteDTO struct {
 }
 
 type GetQuoteResponse struct {
+	ID           uuid.UUID       `json:"id"`
 	Amount       decimal.Decimal `json:"amount" validate:"required"`
 	Identifier   string          `json:"identifier" validate:"required"`
 	Direction    string          `json:"direction"`
@@ -103,26 +104,26 @@ type GetQuoteResponse struct {
 	ExchangeRate decimal.Decimal `json:"exchangeRate"`
 }
 
-func (model *QuoteModel) toQuoteResponse() (*GetQuoteResponse, error) {
-
-	var quoteFees fees.Fee
-	if len(model.Fees) > 0 && string(model.Fees) != "null" {
-		if err := json.Unmarshal(model.Fees, &quoteFees); err != nil {
-			return nil, fmt.Errorf("decode quote fees: %w", err)
-		}
-	}
-	fee, err := quoteFees.CalculateFee(model.Amount)
+func quoteResponse(quote *Quote) (*GetQuoteResponse, error) {
+	fee, err := quote.Fees.CalculateFee(quote.Amount)
 	if err != nil {
 		return nil, fmt.Errorf("calculate quote fee: %w", err)
 	}
-	quote := &GetQuoteResponse{
-		Identifier:   model.Identifier,
-		Amount:       model.Amount,
-		Direction:    model.Direction,
+	return &GetQuoteResponse{
+		ID:           quote.ID,
+		Identifier:   quote.Identifier,
+		Amount:       quote.Amount,
+		Direction:    quote.Direction,
 		Fee:          fee,
-		ExchangeRate: model.Rate.MidRate,
-		ExpiresAt:    model.ExpiresAt,
-	}
+		ExchangeRate: quote.Rate.MidRate,
+		ExpiresAt:    quote.ExpiresAt,
+	}, nil
+}
 
-	return quote, nil
+func (model *QuoteModel) toQuoteResponse() (*GetQuoteResponse, error) {
+	quote, err := model.toQuote()
+	if err != nil {
+		return nil, err
+	}
+	return quoteResponse(quote)
 }

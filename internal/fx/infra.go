@@ -76,7 +76,8 @@ var InfraModule = fx.Module("infra",
 				MinConns:        env.GetInt("DB_MIN_CONNS", 5),
 				MaxIdleConns:    env.GetInt("DB_MAX_IDLE_CONNS", 5),
 				MaxConnLifetime: env.GetInt("DB_MAX_CONN_LIFETIME", 30),
-				PingTimeout:     env.GetInt("DB_PING_TIMEOUT", 5),
+				PingTimeout:     env.GetInt("DB_PING_TIMEOUT", 20),
+				DialTimeout:     env.GetInt("DB_DIAL_TIMEOUT", 10),
 			}
 			return database.NewPostgresSQL(dbConfig)
 		},
@@ -100,6 +101,7 @@ var InfraModule = fx.Module("infra",
 					SentinelEnabled:    cfg.Redis.SentinelEnabled,
 					SentinelMasterName: cfg.Redis.SentinelMasterName,
 					SentinelAddrs:      cfg.Redis.SentinelAddrs,
+					DialTimeout:        cfg.Redis.DialTimeout,
 				},
 				Memory: &cache.MemoryCacheConfig{
 					MaxSize:         cfg.Cache.MemoryMaxSize,

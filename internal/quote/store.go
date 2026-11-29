@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/profause/kupapay/internal/rate"
 	"github.com/profause/kupapay/pkg/database"
+	"github.com/shopspring/decimal"
 	"github.com/uptrace/bun"
 	"go.uber.org/fx"
 )
@@ -90,12 +91,16 @@ func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*Quote, error) {
 	return model.toQuote()
 }
 
-func (s *Store) GetByIdentifier(ctx context.Context, identifier string) (*Quote, error) {
+func (s *Store) GetByIdentifier(ctx context.Context, identifier string, amount decimal.Decimal, direction string) (*Quote, error) {
 	model := new(QuoteModel)
 	err := s.db.NewSelect().
 		Model(model).
 		Relation("Rate").
 		Where("quote.identifier = ?", identifier).
+		Where("quote.amount = ?", amount).
+		Where("quote.direction = ?", direction).
+		Order("quote.created_at DESC").
+		Limit(1).
 		Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound

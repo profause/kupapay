@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 )
 
 type repository interface {
@@ -13,5 +14,5 @@ type repository interface {
 	ListActive(ctx context.Context, now time.Time) ([]Quote, error)
 	Update(ctx context.Context, quote *Quote) (*Quote, error)
 	Delete(ctx context.Context, id uuid.UUID) error
-	GetByIdentifier(ctx context.Context, identifier string) (*Quote, error)
+	GetByIdentifier(ctx context.Context, identifier string, amount decimal.Decimal, direction string) (*Quote, error)
 }

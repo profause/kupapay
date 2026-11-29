@@ -3,6 +3,7 @@ package cache
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNormalizeRedisKeyPrefix(t *testing.T) {
@@ -193,6 +194,26 @@ func TestRedisConfigValidate_StandaloneErrors(t *testing.T) {
 				t.Fatalf("expected error, got nil")
 			} else if !strings.Contains(err.Error(), tt.wantErr) {
 				t.Fatalf("expected error containing %q, got %v", tt.wantErr, err)
+			}
+		})
+	}
+}
+
+func TestRedisDialTimeout(t *testing.T) {
+	tests := []struct {
+		name  string
+		value int
+		want  time.Duration
+	}{
+		{name: "unset uses default", value: 0, want: defaultRedisDialTimeout},
+		{name: "negative uses default", value: -3, want: defaultRedisDialTimeout},
+		{name: "configured seconds", value: 25, want: 25 * time.Second},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := RedisDialTimeout(tt.value); got != tt.want {
+				t.Fatalf("RedisDialTimeout(%d) = %s, want %s", tt.value, got, tt.want)
 			}
 		})
 	}

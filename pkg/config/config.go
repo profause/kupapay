@@ -187,6 +187,8 @@ type RedisConfig struct {
 	SentinelEnabled    bool     // Enable sentinel mode
 	SentinelMasterName string   // Name of the master set
 	SentinelAddrs      []string // Sentinel node addresses
+
+	DialTimeout int // Connection dial timeout in seconds
 }
 
 // RateLimitConfig configures the pkg/ratelimit middleware. The global block is
@@ -383,6 +385,9 @@ func (s *service) Load() error {
 	}
 	if err := v.BindEnv("redis.sentineladdrs", "REDIS_SENTINEL_ADDRS"); err != nil {
 		return fmt.Errorf("error binding redis.sentineladdrs env var: %w", err)
+	}
+	if err := v.BindEnv("redis.dialtimeout", "REDIS_DIAL_TIMEOUT"); err != nil {
+		return fmt.Errorf("error binding redis.dialtimeout env var: %w", err)
 	}
 
 	// Explicit bindings for logger
@@ -611,6 +616,7 @@ func (s *service) setDefaults(v *viper.Viper) {
 	v.SetDefault("redis.sentinelenabled", false)
 	v.SetDefault("redis.sentinelmastername", "mymaster")
 	v.SetDefault("redis.sentineladdrs", []string{})
+	v.SetDefault("redis.dialtimeout", 10)
 
 	// Cache defaults
 	v.SetDefault("cache.type", "hybrid") // redis, memory, or hybrid

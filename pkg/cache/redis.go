@@ -37,6 +37,9 @@ type RedisConfig struct {
 	SentinelMasterName string
 	SentinelAddrs      []string
 
+	// DialTimeout bounds connection establishment, in seconds.
+	DialTimeout int
+
 	Logger *logger.Logger
 }
 
@@ -45,7 +48,21 @@ const (
 	MaxRedisPort = 65535
 	MinRedisDB   = 0
 	MaxRedisDB   = 15
+
+	// defaultRedisDialTimeout leaves room for slow networks and TCP proxies
+	// that accept connections well after the go-redis 5s default.
+	defaultRedisDialTimeout = 10 * time.Second
 )
+
+// RedisDialTimeout resolves the configured dial timeout, falling back to the
+// package default when unset or negative.
+func RedisDialTimeout(dialTimeout int) time.Duration {
+	timeout := time.Duration(dialTimeout) * time.Second
+	if timeout <= 0 {
+		return defaultRedisDialTimeout
+	}
+	return timeout
+}
 
 func (c *RedisConfig) Validate() error {
 	if c.ClusterEnabled {
@@ -200,6 +217,7 @@ func NewRedis(cfg *RedisConfig) (*Redis, error) {
 		client      redis.UniversalClient
 		clusterMode bool
 	)
+	dialTimeout := RedisDialTimeout(cfg.DialTimeout)
 
 	switch {
 	case cfg.ClusterEnabled:
@@ -211,6 +229,7 @@ func NewRedis(cfg *RedisConfig) (*Redis, error) {
 			MaxRedirects:   3,
 			RouteByLatency: true,
 			TLSConfig:      tlsConfig,
+			DialTimeout:    dialTimeout,
 		})
 		log.Infow("initializing_redis_cluster", "addrs", cfg.ClusterAddrs, "key_prefix", keyPrefix)
 	case cfg.SentinelEnabled:
@@ -220,20 +239,22 @@ func NewRedis(cfg *RedisConfig) (*Redis, error) {
 			Username:      cfg.Username,
 			Password:      cfg.Password,
 			DB:            cfg.DB,
+			DialTimeout:   dialTimeout,
 		})
 		log.Infow("initializing_redis_sentinel", "master", cfg.SentinelMasterName, "sentinels", cfg.SentinelAddrs, "db", cfg.DB, "key_prefix", keyPrefix)
 	default:
 		client = redis.NewClient(&redis.Options{
-			Addr:      fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
-			Username:  cfg.Username,
-			Password:  cfg.Password,
-			DB:        cfg.DB,
-			TLSConfig: tlsConfig,
+			Addr:        fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
+			Username:    cfg.Username,
+			Password:    cfg.Password,
+			DB:          cfg.DB,
+			TLSConfig:   tlsConfig,
+			DialTimeout: dialTimeout,
 		})
 		log.Infow("initializing_redis_standalone", "host", cfg.Host, "port", cfg.Port, "db", cfg.DB, "key_prefix", keyPrefix)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), dialTimeout+5*time.Second)
 	defer cancel()
 	if err := client.Ping(ctx).Err(); err != nil {
 		log.Errorw("redis_connection_failed", "cluster_mode", clusterMode, "error", err.Error())

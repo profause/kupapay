@@ -2,6 +2,7 @@ package quote
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -13,6 +14,7 @@ import (
 	"github.com/profause/kupapay/pkg/logger"
 	"github.com/profause/kupapay/pkg/routing"
 	"github.com/profause/kupapay/pkg/validation"
+	"github.com/shopspring/decimal"
 )
 
 type handlerServiceStub struct {
@@ -92,4 +94,43 @@ func TestHandlerMountsQuoteCRUDRoutes(t *testing.T) {
 		})
 	}
 
+}
+
+func TestCreateResponseEncodesDecimalsAsNumbers(t *testing.T) {
+	previous := decimal.MarshalJSONWithoutQuotes
+	decimal.MarshalJSONWithoutQuotes = true
+	t.Cleanup(func() { decimal.MarshalJSONWithoutQuotes = previous })
+
+	app := fiber.New()
+	handler := NewHandler(HandlerParams{
+		Service:   &handlerServiceStub{quote: &Quote{ID: uuid.New()}},
+		Validator: validation.NewValidator(),
+		Logger:    logger.NewNop(),
+	})
+	handler.Mount(routing.NewSurfaces(routing.Config{App: app, JWTGroup: "/api/v1"}))
+
+	body := `{"amount":"400","identifier":"merchant-1","sourceCcy":"GHS","destinationCcy":"XOF"}`
+	request, err := http.NewRequest(http.MethodPost, "/api/v1/quotes", strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	request.Header.Set(fiber.HeaderContentType, fiber.MIMEApplicationJSON)
+
+	response, err := app.Test(request)
+	if err != nil {
+		t.Fatalf("app.Test(): %v", err)
+	}
+	defer response.Body.Close()
+
+	var payload struct {
+		Data map[string]any `json:"data"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&payload); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	for _, field := range []string{"amount", "fee", "exchangeRate"} {
+		if _, ok := payload.Data[field].(float64); !ok {
+			t.Fatalf("%s = %#v, want JSON number", field, payload.Data[field])
+		}
+	}
 }

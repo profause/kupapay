@@ -60,15 +60,46 @@ func NewService(p ServiceParams) (Service, error) {
 	return &service{store: p.Store, rates: p.Rates, fee: p.Fee, now: time.Now}, nil
 }
 
+// Create returns the active quote for the same identifier, amount, and
+// direction when one exists, otherwise it prices and stores a new quote. An
+// expired matching quote is repriced in place so a stable key maps to one row.
 func (s *service) Create(ctx context.Context, request GetQuoteDTO) (*GetQuoteResponse, error) {
+	request, direction, err := normalizeQuoteRequest(request)
+	if err != nil {
+		return nil, err
+	}
+
+	existing, err := s.store.GetByIdentifier(ctx, request.Identifier, request.Amount, direction)
+	switch {
+	case err == nil:
+		if s.now().Before(existing.ExpiresAt) {
+			return quoteResponse(existing)
+		}
+	case errors.Is(err, ErrNotFound):
+		existing = nil
+	default:
+		return nil, fmt.Errorf("read existing quote: %w", err)
+	}
+
 	quote, err := s.buildQuote(ctx, request)
 	if err != nil {
 		return nil, err
 	}
 	now := s.now().UTC()
-	quote.CreatedAt = now
 	quote.UpdatedAt = now
 	quote.ExpiresAt = now.Add(QuoteLifetime)
+
+	if existing != nil {
+		quote.ID = existing.ID
+		quote.CreatedAt = existing.CreatedAt
+		refreshed, err := s.store.Update(ctx, quote)
+		if err != nil {
+			return nil, err
+		}
+		return quoteResponse(refreshed)
+	}
+
+	quote.CreatedAt = now
 	quoteModel, err := s.store.Create(ctx, quote)
 	if err != nil {
 		return nil, err
@@ -124,17 +155,11 @@ func (s *service) Delete(ctx context.Context, id uuid.UUID) error {
 }
 
 func (s *service) buildQuote(ctx context.Context, request GetQuoteDTO) (*Quote, error) {
-	request.Identifier = strings.TrimSpace(request.Identifier)
-	request.SourceCcy = strings.ToUpper(strings.TrimSpace(request.SourceCcy))
-	request.DestinationCcy = strings.ToUpper(strings.TrimSpace(request.DestinationCcy))
-	if request.Amount.Cmp(decimal.Zero) <= 0 ||
-		request.Identifier == "" ||
-		request.SourceCcy == "" ||
-		request.DestinationCcy == "" {
-		return nil, ErrInvalidQuote
+	request, direction, err := normalizeQuoteRequest(request)
+	if err != nil {
+		return nil, err
 	}
 
-	direction := request.SourceCcy + "_" + request.DestinationCcy
 	exchangeRate, err := s.rates.Exchange(ctx, request.SourceCcy, request.DestinationCcy)
 	if err != nil {
 		return nil, fmt.Errorf("calculate quote rate: %w", err)
@@ -159,4 +184,19 @@ func (s *service) buildQuote(ctx context.Context, request GetQuoteDTO) (*Quote, 
 		Direction:  direction,
 		Fees:       quoteFees,
 	}, nil
+}
+
+// normalizeQuoteRequest trims and uppercases the request fields and returns the
+// currency direction used for rate and fee lookups.
+func normalizeQuoteRequest(request GetQuoteDTO) (GetQuoteDTO, string, error) {
+	request.Identifier = strings.TrimSpace(request.Identifier)
+	request.SourceCcy = strings.ToUpper(strings.TrimSpace(request.SourceCcy))
+	request.DestinationCcy = strings.ToUpper(strings.TrimSpace(request.DestinationCcy))
+	if request.Amount.Cmp(decimal.Zero) <= 0 ||
+		request.Identifier == "" ||
+		request.SourceCcy == "" ||
+		request.DestinationCcy == "" {
+		return request, "", ErrInvalidQuote
+	}
+	return request, request.SourceCcy + "_" + request.DestinationCcy, nil
 }
