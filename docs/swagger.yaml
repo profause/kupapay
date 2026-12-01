@@ -115,6 +115,84 @@ definitions:
     - paymentMethod
     - type
     type: object
+  payment.PaymentMethodRequest:
+    properties:
+      alias:
+        type: string
+      description:
+        type: string
+      feeAccount:
+        type: string
+      feeId:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      poolAccount:
+        type: string
+      providerId:
+        type: string
+      referenceFormat:
+        type: string
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+      supportedCurrency:
+        type: string
+    type: object
+  payment.PaymentMethodResponse:
+    properties:
+      alias:
+        type: string
+      description:
+        type: string
+      feeAccount:
+        type: string
+      feeId:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      poolAccount:
+        type: string
+      providerId:
+        type: string
+      referenceFormat:
+        type: string
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+      supportedCurrency:
+        type: string
+    type: object
+  payment.PaymentProviderRequest:
+    properties:
+      id:
+        example: PAYSTACK
+        type: string
+      name:
+        example: Paystack
+        type: string
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+    type: object
+  payment.PaymentProviderResponse:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      paymentMethods:
+        items:
+          $ref: '#/definitions/payment.PaymentMethodResponse'
+        type: array
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+    type: object
   quote.GetQuoteDTO:
     properties:
       amount:
@@ -143,6 +221,8 @@ definitions:
         type: string
       fee:
         type: number
+      id:
+        type: string
       identifier:
         type: string
     required:
@@ -441,6 +521,294 @@ paths:
       summary: Update a fee
       tags:
       - fees
+  /api/v1/payment/methods:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/payment.PaymentMethodResponse'
+                  type: array
+              type: object
+      summary: List payment methods
+      tags:
+      - payment-methods
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment method details
+        in: body
+        name: method
+        required: true
+        schema:
+          $ref: '#/definitions/payment.PaymentMethodRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/payment.PaymentMethodResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Create a payment method
+      tags:
+      - payment-methods
+  /api/v1/payment/methods/{id}:
+    delete:
+      parameters:
+      - description: Payment method UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/apiresponse.SuccessDoc'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Delete a payment method
+      tags:
+      - payment-methods
+    get:
+      parameters:
+      - description: Payment method UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/payment.PaymentMethodResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Get a payment method by ID
+      tags:
+      - payment-methods
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment method UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated payment method details
+        in: body
+        name: method
+        required: true
+        schema:
+          $ref: '#/definitions/payment.PaymentMethodRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/payment.PaymentMethodResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Update a payment method
+      tags:
+      - payment-methods
+  /api/v1/payment/providers:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/payment.PaymentProviderResponse'
+                  type: array
+              type: object
+      summary: List payment providers with their methods
+      tags:
+      - payment-providers
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment provider details
+        in: body
+        name: provider
+        required: true
+        schema:
+          $ref: '#/definitions/payment.PaymentProviderRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/payment.PaymentProviderResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Create a payment provider
+      tags:
+      - payment-providers
+  /api/v1/payment/providers/{id}:
+    delete:
+      parameters:
+      - description: Payment provider ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/apiresponse.SuccessDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Delete a payment provider
+      tags:
+      - payment-providers
+    get:
+      parameters:
+      - description: Payment provider ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/payment.PaymentProviderResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Get a payment provider by ID
+      tags:
+      - payment-providers
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment provider ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated payment provider details
+        in: body
+        name: provider
+        required: true
+        schema:
+          $ref: '#/definitions/payment.PaymentProviderRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/payment.PaymentProviderResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apiresponse.FailureDoc'
+      summary: Update a payment provider
+      tags:
+      - payment-providers
   /api/v1/quotes:
     get:
       produces:
