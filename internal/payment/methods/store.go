@@ -68,6 +68,7 @@ func (s *Store) Create(ctx context.Context, request PaymentMethodRequest) (*Paym
 	model := &PaymentMethodModel{
 		ID:                uuid.New(),
 		Name:              request.Name,
+		Type:              request.Type,
 		ProviderID:        request.ProviderId,
 		Alias:             request.Alias,
 		Description:       request.Description,
@@ -128,6 +129,7 @@ func (s *Store) Update(ctx context.Context, id uuid.UUID, request PaymentMethodR
 	model := &PaymentMethodModel{
 		ID:                id,
 		Name:              request.Name,
+		Type:              request.Type,
 		ProviderID:        request.ProviderId,
 		Alias:             request.Alias,
 		Description:       request.Description,
@@ -143,6 +145,7 @@ func (s *Store) Update(ctx context.Context, id uuid.UUID, request PaymentMethodR
 		Model(model).
 		Column(
 			"name",
+			"type",
 			"provider_id",
 			"alias",
 			"description",

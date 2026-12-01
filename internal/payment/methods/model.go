@@ -31,22 +31,24 @@ func NormalizeStatus(value string) (string, bool) {
 
 type PaymentMethodRequest struct {
 	ID                uuid.UUID `json:"id"`
-	Name              string    `json:"name"`
-	ProviderId        string
-	Alias             string `json:"alias" validate:"omitempty"`
-	Description       string `json:"description"`
-	SupportedCurrency string `json:"supportedCurrency"`
-	Status            string `json:"status" example:"ACTIVE,DISABLED"`
-	FeeAccount        string `json:"feeAccount"`
-	PoolAccount       string `json:"poolAccount"`
-	FeeId             uuid.UUID
-	ReferenceFormat   string `json:"referenceFormat"`
+	Name              string    `json:"name" validate:"required"`
+	Type              string    `json:"type" validate:"required,oneof=MOBILEMONEY BANK"`
+	ProviderId        string    `json:"providerId" validate:"required"`
+	Alias             string    `json:"alias" validate:"omitempty"`
+	Description       string    `json:"description"`
+	SupportedCurrency string    `json:"supportedCurrency" validate:"required"`
+	Status            string    `json:"status" example:"ACTIVE,DISABLED"`
+	FeeAccount        string    `json:"feeAccount"`
+	PoolAccount       string    `json:"poolAccount"`
+	FeeId             uuid.UUID `json:"feeId,omitempty" validate:"omitempty,uuid"`
+	ReferenceFormat   string    `json:"referenceFormat,omitempty" validate:"omitempty"`
 }
 
 type PaymentMethodModel struct {
 	bun.BaseModel     `bun:"table:payment_methods,alias:payment_method"`
 	ID                uuid.UUID      `bun:"id,pk,type:uuid,default:gen_random_uuid()"`
 	Name              string         `bun:"name,notnull,type:varchar"`
+	Type              string         `bun:"type,notnull,type:varchar"`
 	ProviderID        string         `bun:"provider_id,notnull,type:varchar"`
 	Alias             string         `bun:"alias,nullzero,type:varchar"`
 	Description       string         `bun:"description,nullzero,type:varchar"`
@@ -64,15 +66,16 @@ type PaymentMethodModel struct {
 type PaymentMethodResponse struct {
 	ID                uuid.UUID `json:"id"`
 	Name              string    `json:"name"`
-	ProviderId        string
-	Alias             string `json:"alias" validate:"omitempty"`
-	Description       string `json:"description"`
-	SupportedCurrency string `json:"supportedCurrency"`
-	Status            string `json:"status" example:"ACTIVE,DISABLED"`
-	FeeAccount        string `json:"feeAccount"`
-	PoolAccount       string `json:"poolAccount"`
-	FeeId             uuid.UUID
-	ReferenceFormat   string `json:"referenceFormat"`
+	Type              string    `json:"type"`
+	ProviderId        string    `json:"providerId"`
+	Alias             string    `json:"alias" validate:"omitempty"`
+	Description       string    `json:"description"`
+	SupportedCurrency string    `json:"supportedCurrency"`
+	Status            string    `json:"status" example:"ACTIVE,DISABLED"`
+	FeeAccount        string    `json:"feeAccount"`
+	PoolAccount       string    `json:"poolAccount"`
+	FeeId             uuid.UUID `json:"feeId,omitempty"`
+	ReferenceFormat   string    `json:"referenceFormat,omitempty"`
 }
 
 // ToResponse converts the stored payment method into its API representation.
@@ -82,6 +85,7 @@ func (model *PaymentMethodModel) ToResponse() *PaymentMethodResponse {
 	return &PaymentMethodResponse{
 		ID:                model.ID,
 		Name:              model.Name,
+		Type:              model.Type,
 		ProviderId:        model.ProviderID,
 		Alias:             model.Alias,
 		Description:       model.Description,

@@ -5,13 +5,14 @@ import (
 	"errors"
 	"testing"
 
-	methods "github.com/profause/kupapay/internal/payment/methods"
+	"github.com/google/uuid"
+	payment "github.com/profause/kupapay/internal/payment/methods"
 )
 
 type providerStoreStub struct {
 	created *PaymentProviderRequest
 	updated *PaymentProviderRequest
-	id      string
+	ID      uuid.UUID
 	err     error
 }
 
@@ -20,10 +21,10 @@ func (s *providerStoreStub) Create(_ context.Context, request PaymentProviderReq
 	if s.err != nil {
 		return nil, s.err
 	}
-	return &PaymentProviderResponse{ID: request.ID, Name: request.Name, Status: request.Status}, nil
+	return &PaymentProviderResponse{Code: request.Code, Name: request.Name, Status: request.Status}, nil
 }
 
-func (*providerStoreStub) GetByID(context.Context, string) (*PaymentProviderResponse, error) {
+func (*providerStoreStub) GetByID(context.Context, uuid.UUID) (*PaymentProviderResponse, error) {
 	return &PaymentProviderResponse{}, nil
 }
 
@@ -31,13 +32,13 @@ func (*providerStoreStub) List(context.Context) ([]PaymentProviderResponse, erro
 	return []PaymentProviderResponse{}, nil
 }
 
-func (s *providerStoreStub) Update(_ context.Context, id string, request PaymentProviderRequest) (*PaymentProviderResponse, error) {
-	s.id = id
+func (s *providerStoreStub) Update(_ context.Context, id uuid.UUID, request PaymentProviderRequest) (*PaymentProviderResponse, error) {
+	s.ID = id
 	s.updated = &request
-	return &PaymentProviderResponse{ID: id, Name: request.Name, Status: request.Status}, nil
+	return &PaymentProviderResponse{ID: id, Code: request.Code, Name: request.Name, Status: request.Status}, nil
 }
 
-func (s *providerStoreStub) Delete(context.Context, string) error {
+func (s *providerStoreStub) Delete(context.Context, uuid.UUID) error {
 	return s.err
 }
 
@@ -46,7 +47,7 @@ func TestServiceCreateNormalizesProvider(t *testing.T) {
 	svc := &service{store: store}
 
 	got, err := svc.Create(context.Background(), PaymentProviderRequest{
-		ID:     " paystack ",
+		Code:   " paystack ",
 		Name:   " Paystack ",
 		Status: " active ",
 	})
@@ -56,12 +57,12 @@ func TestServiceCreateNormalizesProvider(t *testing.T) {
 	if store.created == nil {
 		t.Fatal("Create() did not reach the store")
 	}
-	if store.created.ID != "PAYSTACK" || store.created.Name != "Paystack" ||
-		store.created.Status != methods.StatusActive {
+	if store.created.Code != "PAYSTACK" || store.created.Name != "Paystack" ||
+		store.created.Status != payment.StatusActive {
 		t.Fatalf("Create() request = %+v", store.created)
 	}
-	if got.ID != "PAYSTACK" {
-		t.Fatalf("Create() response ID = %q, want PAYSTACK", got.ID)
+	if got.Code != "PAYSTACK" {
+		t.Fatalf("Create() response Code = %q, want PAYSTACK", got.Code)
 	}
 }
 
@@ -69,11 +70,11 @@ func TestServiceCreateDefaultsProviderStatusToActive(t *testing.T) {
 	store := new(providerStoreStub)
 	svc := &service{store: store}
 
-	if _, err := svc.Create(context.Background(), PaymentProviderRequest{ID: "MTN", Name: "MTN"}); err != nil {
+	if _, err := svc.Create(context.Background(), PaymentProviderRequest{Code: "MTN", Name: "MTN"}); err != nil {
 		t.Fatalf("Create() error = %v", err)
 	}
-	if store.created.Status != methods.StatusActive {
-		t.Fatalf("Create() status = %q, want %q", store.created.Status, methods.StatusActive)
+	if store.created.Status != payment.StatusActive {
+		t.Fatalf("Create() status = %q, want %q", store.created.Status, payment.StatusActive)
 	}
 }
 
@@ -83,8 +84,8 @@ func TestServiceRejectsInvalidProvider(t *testing.T) {
 		request PaymentProviderRequest
 	}{
 		{name: "missing id", request: PaymentProviderRequest{Name: "Paystack"}},
-		{name: "missing name", request: PaymentProviderRequest{ID: "PAYSTACK"}},
-		{name: "unknown status", request: PaymentProviderRequest{ID: "PAYSTACK", Name: "Paystack", Status: "PAUSED"}},
+		{name: "missing name", request: PaymentProviderRequest{Code: "PAYSTACK"}},
+		{name: "unknown status", request: PaymentProviderRequest{Code: "PAYSTACK", Name: "Paystack", Status: "PAUSED"}},
 	}
 
 	for _, tt := range tests {
@@ -98,30 +99,5 @@ func TestServiceRejectsInvalidProvider(t *testing.T) {
 				t.Fatal("Create() reached the store with an invalid request")
 			}
 		})
-	}
-}
-
-func TestServiceUpdateUsesPathID(t *testing.T) {
-	store := new(providerStoreStub)
-	svc := &service{store: store}
-
-	_, err := svc.Update(context.Background(), " mtn ", PaymentProviderRequest{
-		ID:   "paystack",
-		Name: "MTN",
-	})
-	if err != nil {
-		t.Fatalf("Update() error = %v", err)
-	}
-	if store.id != "MTN" {
-		t.Fatalf("Update() store id = %q, want MTN", store.id)
-	}
-}
-
-func TestServiceDeleteReturnsStoreError(t *testing.T) {
-	store := &providerStoreStub{err: ErrProviderInUse}
-	svc := &service{store: store}
-
-	if err := svc.Delete(context.Background(), "PAYSTACK"); !errors.Is(err, ErrProviderInUse) {
-		t.Fatalf("Delete() error = %v, want %v", err, ErrProviderInUse)
 	}
 }

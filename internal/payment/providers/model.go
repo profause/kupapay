@@ -3,14 +3,15 @@ package payment
 import (
 	"time"
 
+	"github.com/google/uuid"
 	methods "github.com/profause/kupapay/internal/payment/methods"
 	"github.com/uptrace/bun"
 )
 
 type PaymentProviderRequest struct {
-	ID     string `json:"id" example:"PAYSTACK"`
+	Code   string `json:"code" example:"PAYSTACK"`
 	Name   string `json:"name" example:"Paystack"`
-	Status string `json:"status" example:"ACTIVE,DISABLED"`
+	Status string `json:"status" validate:"omitempty,oneof=ACTIVE DISABLED" example:"ACTIVE,DISABLED"`
 }
 
 // PaymentProviderModel is the stored representation of a payment provider.
@@ -19,16 +20,18 @@ type PaymentProviderRequest struct {
 // keys.
 type PaymentProviderModel struct {
 	bun.BaseModel  `bun:"table:payment_providers,alias:payment_provider"`
-	ID             string                       `bun:"id,pk,type:varchar"`
+	ID             uuid.UUID                    `bun:"id,pk,type:uuid,default:gen_random_uuid()"`
+	Code           string                       `bun:"code,type:varchar"`
 	Name           string                       `bun:"name,notnull,type:varchar"`
 	PaymentMethods []methods.PaymentMethodModel `bun:"rel:has-many,join:id=provider_id"`
-	Status         string                       `bun:"status,notnull,type:varchar" json:"status" example:"ACTIVE,DISABLED"`
+	Status         string                       `bun:"status,notnull,type:varchar, default:'ACTIVE'" json:"status"`
 	CreatedAt      time.Time                    `bun:"created_at,type:timestamp,notnull,nullzero,default:current_timestamp"`
 	UpdatedAt      time.Time                    `bun:"updated_at,type:timestamp,notnull,nullzero,default:current_timestamp"`
 }
 
 type PaymentProviderResponse struct {
-	ID             string                          `json:"id"`
+	ID             uuid.UUID                       `json:"id"`
+	Code           string                          `json:"code"`
 	Name           string                          `json:"name"`
 	PaymentMethods []methods.PaymentMethodResponse `json:"paymentMethods"`
 	Status         string                          `json:"status" example:"ACTIVE,DISABLED"`
@@ -37,6 +40,7 @@ type PaymentProviderResponse struct {
 func (model *PaymentProviderModel) ToResponse() *PaymentProviderResponse {
 	provider := &PaymentProviderResponse{
 		ID:             model.ID,
+		Code:           model.Code,
 		Name:           model.Name,
 		PaymentMethods: make([]methods.PaymentMethodResponse, 0, len(model.PaymentMethods)),
 		Status:         model.Status,

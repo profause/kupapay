@@ -10,7 +10,7 @@ import (
 func TestPaymentProviderModelToResponseMapsNestedMethods(t *testing.T) {
 	methodID := uuid.New()
 	model := &PaymentProviderModel{
-		ID:     "PAYSTACK",
+		Code:   "PAYSTACK",
 		Name:   "Paystack",
 		Status: "ACTIVE",
 		PaymentMethods: []payments.PaymentMethodModel{{
@@ -24,7 +24,7 @@ func TestPaymentProviderModelToResponseMapsNestedMethods(t *testing.T) {
 	}
 
 	got := model.ToResponse()
-	if got.ID != "PAYSTACK" || got.Name != "Paystack" || got.Status != "ACTIVE" {
+	if got.Code != "PAYSTACK" || got.Name != "Paystack" || got.Status != "ACTIVE" {
 		t.Fatalf("ToResponse() = %+v", got)
 	}
 	if len(got.PaymentMethods) != 1 {
@@ -39,7 +39,7 @@ func TestPaymentProviderModelToResponseMapsNestedMethods(t *testing.T) {
 }
 
 func TestPaymentProviderModelToResponseReturnsEmptyMethodSlice(t *testing.T) {
-	got := (&PaymentProviderModel{ID: "PAYSTACK"}).ToResponse()
+	got := (&PaymentProviderModel{Code: "PAYSTACK"}).ToResponse()
 	if got.PaymentMethods == nil {
 		t.Fatal("ToResponse() methods = nil, want empty slice")
 	}

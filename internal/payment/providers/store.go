@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/google/uuid"
 	methods "github.com/profause/kupapay/internal/payment/methods"
 	"github.com/profause/kupapay/pkg/database"
 	"github.com/uptrace/bun"
@@ -44,7 +45,7 @@ func NewStore(db *database.PostgresSQL) (*Store, error) {
 func (s *Store) Create(ctx context.Context, request PaymentProviderRequest) (*PaymentProviderResponse, error) {
 	now := time.Now().UTC()
 	model := &PaymentProviderModel{
-		ID:        request.ID,
+		Code:      request.Code,
 		Name:      request.Name,
 		Status:    request.Status,
 		CreatedAt: now,
@@ -59,7 +60,7 @@ func (s *Store) Create(ctx context.Context, request PaymentProviderRequest) (*Pa
 	return model.ToResponse(), nil
 }
 
-func (s *Store) GetByID(ctx context.Context, id string) (*PaymentProviderResponse, error) {
+func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*PaymentProviderResponse, error) {
 	model := new(PaymentProviderModel)
 	err := s.db.NewSelect().
 		Model(model).
@@ -92,16 +93,17 @@ func (s *Store) List(ctx context.Context) ([]PaymentProviderResponse, error) {
 	return providers, nil
 }
 
-func (s *Store) Update(ctx context.Context, id string, request PaymentProviderRequest) (*PaymentProviderResponse, error) {
+func (s *Store) Update(ctx context.Context, id uuid.UUID, request PaymentProviderRequest) (*PaymentProviderResponse, error) {
 	model := &PaymentProviderModel{
 		ID:        id,
 		Name:      request.Name,
+		Code:      request.Code,
 		Status:    request.Status,
 		UpdatedAt: time.Now().UTC(),
 	}
 	result, err := s.db.NewUpdate().
 		Model(model).
-		Column("name", "status", "updated_at").
+		Column("name", "code", "status", "updated_at").
 		Where("id = ?", id).
 		Exec(ctx)
 	if err != nil {
@@ -117,7 +119,7 @@ func (s *Store) Update(ctx context.Context, id string, request PaymentProviderRe
 	return model.ToResponse(), nil
 }
 
-func (s *Store) Delete(ctx context.Context, id string) error {
+func (s *Store) Delete(ctx context.Context, id uuid.UUID) error {
 	inUse, err := s.db.NewSelect().
 		Model((*methods.PaymentMethodModel)(nil)).
 		Where("provider_id = ?", id).

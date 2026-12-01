@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/google/uuid"
 	"github.com/profause/kupapay/pkg/apiresponse"
 	"github.com/profause/kupapay/pkg/logger"
 	"github.com/profause/kupapay/pkg/validation"
@@ -65,7 +66,11 @@ func (h *Handler) Create(c fiber.Ctx) error {
 // @Failure 404 {object} apiresponse.FailureDoc
 // @Router /api/v1/payment/providers/{id} [get]
 func (h *Handler) GetByID(c fiber.Ctx) error {
-	provider, err := h.service.GetByID(c.Context(), c.Params("id"))
+	id, err := parseID(c)
+	if err != nil {
+		return h.handleError(c, err)
+	}
+	provider, err := h.service.GetByID(c.Context(), id)
 	if err != nil {
 		return h.handleError(c, err)
 	}
@@ -102,7 +107,12 @@ func (h *Handler) Update(c fiber.Ctx) error {
 	if err != nil {
 		return h.validator.ErrorResponse(c, err)
 	}
-	updated, err := h.service.Update(c.Context(), c.Params("id"), request)
+
+	id, err := parseID(c)
+	if err != nil {
+		return h.handleError(c, err)
+	}
+	updated, err := h.service.Update(c.Context(), id, request)
 	if err != nil {
 		return h.handleError(c, err)
 	}
@@ -119,7 +129,10 @@ func (h *Handler) Update(c fiber.Ctx) error {
 // @Failure 409 {object} apiresponse.FailureDoc
 // @Router /api/v1/payment/providers/{id} [delete]
 func (h *Handler) Delete(c fiber.Ctx) error {
-	id := c.Params("id")
+	id, err := parseID(c)
+	if err != nil {
+		return h.handleError(c, err)
+	}
 	if err := h.service.Delete(c.Context(), id); err != nil {
 		return h.handleError(c, err)
 	}
@@ -148,4 +161,8 @@ func (h *Handler) handleError(c fiber.Ctx, err error) error {
 		}
 		return apiresponse.Failure(c, http.StatusInternalServerError, "Failed to process payment provider request")
 	}
+}
+
+func parseID(c fiber.Ctx) (uuid.UUID, error) {
+	return uuid.Parse(c.Params("id"))
 }

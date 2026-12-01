@@ -70,7 +70,8 @@ func (s *service) Delete(ctx context.Context, id uuid.UUID) error {
 func normalizePaymentMethod(request PaymentMethodRequest) (PaymentMethodRequest, error) {
 	request.ID = uuid.Nil
 	request.Name = strings.TrimSpace(request.Name)
-	request.ProviderId = strings.ToUpper(strings.TrimSpace(request.ProviderId))
+	request.Type = strings.TrimSpace(request.Type)
+	request.ProviderId = strings.TrimSpace(request.ProviderId)
 	request.Alias = strings.TrimSpace(request.Alias)
 	request.Description = strings.TrimSpace(request.Description)
 	request.SupportedCurrency = strings.ToUpper(strings.TrimSpace(request.SupportedCurrency))
