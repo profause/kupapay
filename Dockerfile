@@ -10,6 +10,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /kupapay ./c
 
 FROM scratch
 
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+
 WORKDIR /app
 COPY --from=build /kupapay /app/kupapay
 
