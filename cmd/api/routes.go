@@ -8,6 +8,9 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/gofiber/fiber/v3/middleware/recover"
+	// Blank import registers the generated Swagger spec with swag. Without it,
+	// the swaggo handler has nothing to serve and /docs/doc.json returns 500.
+	_ "github.com/profause/kupapay/docs"
 	"github.com/profause/kupapay/internal/auth"
 	"github.com/profause/kupapay/internal/fees"
 	methods "github.com/profause/kupapay/internal/payment/methods"
