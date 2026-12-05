@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -85,7 +86,13 @@ func (s *Store) ByAPIKeyHash(ctx context.Context, apiKeyHash string) (*Client, e
 		Column("id", "username", "roles").
 		Where("api_key_hash = ?", apiKeyHash).
 		Scan(ctx)
-	return model.toClient(), err
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("select auth client by API key: %w", err)
+	}
+	return model.toClient(), nil
 }
 
 func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*Client, error) {

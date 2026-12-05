@@ -49,6 +49,11 @@ func bearerToken(authHeader string) (string, bool) {
 	return tok, tok != ""
 }
 
+func unauthorized(c fiber.Ctx) error {
+	c.Set("WWW-Authenticate", "Bearer")
+	return apiresponse.Failure(c, fiber.StatusUnauthorized, "authentication required")
+}
+
 func PrincipalFrom(c fiber.Ctx) (Principal, bool) {
 	principal, ok := c.Locals(principalKey{}).(Principal)
 	return principal, ok
@@ -78,22 +83,68 @@ func NewMiddleware(service Service) *Middleware {
 	return &Middleware{service: service}
 }
 
-// RequireJWT is the fiber middleware handler. Mount it on the
-// `/api/v1` (JWT) surface group in cmd/api/routes.go.
+// RequireJWT is the fiber middleware handler. Mount it on routes that must be
+// JWT-only; the /api/v1 surface uses RequireAuth, which also accepts API keys.
 func (m *Middleware) RequireJWT(c fiber.Ctx) error {
 	token, ok := bearerToken(c.Get("Authorization"))
 	if !ok || m.service == nil {
-		c.Set("WWW-Authenticate", "Bearer")
-		return apiresponse.Failure(c, fiber.StatusUnauthorized, "authentication required")
+		return unauthorized(c)
+	}
+	return m.authenticateBearer(c, token)
+}
+
+// RequireAuth is the authentication gate for the /api/v1 surface. It accepts a
+// Bearer JWT or an X-API-Key, but not both: two identities on one request would
+// make the effective caller ambiguous.
+func (m *Middleware) RequireAuth(c fiber.Ctx) error {
+	if m.service == nil {
+		log.Printf("auth middleware: service is not configured")
+		return apiresponse.Failure(c, fiber.StatusInternalServerError, "authentication unavailable")
 	}
 
+	apiKey := c.Get("X-API-Key")
+	token, hasBearer := bearerToken(c.Get("Authorization"))
+
+	if apiKey != "" && hasBearer {
+		return apiresponse.Failure(c, fiber.StatusUnauthorized, ErrAmbiguousCredentials.Error())
+	}
+	if apiKey != "" {
+		return m.authenticateAPIKey(c, apiKey)
+	}
+	if hasBearer {
+		return m.authenticateBearer(c, token)
+	}
+	return unauthorized(c)
+}
+
+func (m *Middleware) authenticateBearer(c fiber.Ctx, token string) error {
 	principal, err := m.service.AuthenticateBearer(c.Context(), token)
 	if err != nil {
-		c.Set("WWW-Authenticate", "Bearer")
-		return apiresponse.Failure(c, fiber.StatusUnauthorized, "authentication required")
+		return unauthorized(c)
 	}
 
 	authctx.With(c, principal)
+	return c.Next()
+}
+
+func (m *Middleware) authenticateAPIKey(c fiber.Ctx, apiKey string) error {
+	if len(apiKey) > 128 {
+		return unauthorized(c)
+	}
+
+	client, err := m.service.ByAPIKeyHash(c.Context(), hashAPIKey(apiKey))
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return unauthorized(c)
+		}
+		log.Printf("auth API key middleware: lookup client: %v", err)
+		return apiresponse.Failure(c, fiber.StatusInternalServerError, "authentication unavailable")
+	}
+	if client == nil {
+		return unauthorized(c)
+	}
+
+	authctx.With(c, &authctx.Principal{ClientID: client.ID})
 	return c.Next()
 }
 
@@ -103,22 +154,8 @@ func (m *Middleware) RequireApiKey(c fiber.Ctx) error {
 		log.Printf("auth API key middleware: service is not configured")
 		return apiresponse.Failure(c, fiber.StatusInternalServerError, "authentication unavailable")
 	}
-	if apiKey == "" || len(apiKey) > 128 {
-		return apiresponse.Failure(c, fiber.StatusUnauthorized, "authentication required")
+	if apiKey == "" {
+		return unauthorized(c)
 	}
-
-	client, err := m.service.ByAPIKeyHash(c.Context(), hashAPIKey(apiKey))
-	if err != nil {
-		if errors.Is(err, ErrNotFound) {
-			return apiresponse.Failure(c, fiber.StatusUnauthorized, "authentication required")
-		}
-		log.Printf("auth API key middleware: lookup client: %v", err)
-		return apiresponse.Failure(c, fiber.StatusInternalServerError, "authentication unavailable")
-	}
-	if client == nil {
-		return apiresponse.Failure(c, fiber.StatusUnauthorized, "authentication required")
-	}
-
-	authctx.With(c, &authctx.Principal{ClientID: client.ID})
-	return c.Next()
+	return m.authenticateAPIKey(c, apiKey)
 }

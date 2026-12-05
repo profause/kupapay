@@ -74,10 +74,11 @@ func registerRoutes(
 
 	// Pre-built routers per auth scope. Handlers pick which fields to mount on.
 	surfaces := routing.NewSurfaces(routing.Config{
-		App:           app,
-		PublicGroup:   "/api/v1",
-		JWTGroup:      "/api/v1",
-		JWTMiddleware: authMiddleware.RequireJWT,
+		App:         app,
+		PublicGroup: "/api/v1",
+		JWTGroup:    "/api/v1",
+		// Protected /api/v1 routes accept either a Bearer JWT or an X-API-Key.
+		JWTMiddleware: authMiddleware.RequireAuth,
 	})
 
 	// Every handler that owns HTTP routes goes here.
