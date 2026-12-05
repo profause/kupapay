@@ -40,6 +40,16 @@ func NewHandler(p HandlerParams) *Handler {
 	}
 }
 
+// FetchRates godoc
+// @Summary List exchange rates for a quote currency
+// @Description Returns USD-based exchange rates for the given quote currency from the upstream rate provider.
+// @Tags rates
+// @Produce json
+// @Param quoteCcy query string true "Quote currency code" example(EUR)
+// @Success 200 {object} apiresponse.SuccessDoc{data=[]RateObject}
+// @Failure 400 {object} apiresponse.FailureDoc
+// @Failure 500 {object} apiresponse.FailureDoc
+// @Router /api/v1/rates [get]
 func (h *Handler) FetchRates(c fiber.Ctx) error {
 	quoteCcy := c.Query("quoteCcy")
 	if quoteCcy == "" {
@@ -54,6 +64,17 @@ func (h *Handler) FetchRates(c fiber.Ctx) error {
 		"exchange rate retrieved succesfully")
 }
 
+// Exchange godoc
+// @Summary Get the exchange rate for a currency pair
+// @Description Returns the buy, mid, and sell rates for the pair. Rates are resolved from the store, or computed from the upstream provider and persisted on first use.
+// @Tags rates
+// @Produce json
+// @Param fromCcy query string true "Source currency code" example(GHS)
+// @Param toCcy query string true "Destination currency code" example(XOF)
+// @Success 200 {object} apiresponse.SuccessDoc{data=Rate}
+// @Failure 400 {object} apiresponse.FailureDoc
+// @Failure 500 {object} apiresponse.FailureDoc
+// @Router /api/v1/rates/exchange [get]
 func (h *Handler) Exchange(c fiber.Ctx) error {
 
 	var filter ExchangeRateFilterDTO

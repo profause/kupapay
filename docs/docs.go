@@ -35,7 +35,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/auth.CredentialsRequest"
+                            "$ref": "#/definitions/CredentialsRequest"
                         }
                     }
                 ],
@@ -45,13 +45,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/auth.SignUpResponse"
+                                            "$ref": "#/definitions/SignUpResponse"
                                         }
                                     }
                                 }
@@ -61,19 +61,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -99,7 +99,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/auth.CredentialsRequest"
+                            "$ref": "#/definitions/CredentialsRequest"
                         }
                     }
                 ],
@@ -109,13 +109,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/auth.TokenResponse"
+                                            "$ref": "#/definitions/TokenResponse"
                                         }
                                     }
                                 }
@@ -125,19 +125,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -158,7 +158,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
@@ -166,7 +166,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/fees.Fee"
+                                                "$ref": "#/definitions/Fee"
                                             }
                                         }
                                     }
@@ -194,7 +194,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/fees.FeeRequest"
+                            "$ref": "#/definitions/FeeRequest"
                         }
                     }
                 ],
@@ -204,13 +204,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/fees.Fee"
+                                            "$ref": "#/definitions/Fee"
                                         }
                                     }
                                 }
@@ -220,7 +220,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -250,13 +250,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/fees.Fee"
+                                            "$ref": "#/definitions/Fee"
                                         }
                                     }
                                 }
@@ -266,13 +266,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -302,7 +302,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/fees.FeeRequest"
+                            "$ref": "#/definitions/FeeRequest"
                         }
                     }
                 ],
@@ -312,13 +312,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/fees.Fee"
+                                            "$ref": "#/definitions/Fee"
                                         }
                                     }
                                 }
@@ -328,13 +328,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -360,19 +360,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.SuccessDoc"
+                            "$ref": "#/definitions/SuccessDoc"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -393,7 +393,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
@@ -401,7 +401,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/payment.PaymentMethodResponse"
+                                                "$ref": "#/definitions/PaymentMethodResponse"
                                             }
                                         }
                                     }
@@ -429,7 +429,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/payment.PaymentMethodRequest"
+                            "$ref": "#/definitions/PaymentMethodRequest"
                         }
                     }
                 ],
@@ -439,13 +439,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/payment.PaymentMethodResponse"
+                                            "$ref": "#/definitions/PaymentMethodResponse"
                                         }
                                     }
                                 }
@@ -455,7 +455,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -485,13 +485,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/payment.PaymentMethodResponse"
+                                            "$ref": "#/definitions/PaymentMethodResponse"
                                         }
                                     }
                                 }
@@ -501,13 +501,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -537,7 +537,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/payment.PaymentMethodRequest"
+                            "$ref": "#/definitions/PaymentMethodRequest"
                         }
                     }
                 ],
@@ -547,13 +547,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/payment.PaymentMethodResponse"
+                                            "$ref": "#/definitions/PaymentMethodResponse"
                                         }
                                     }
                                 }
@@ -563,13 +563,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -595,19 +595,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.SuccessDoc"
+                            "$ref": "#/definitions/SuccessDoc"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -628,7 +628,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
@@ -636,7 +636,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/payment.PaymentProviderResponse"
+                                                "$ref": "#/definitions/PaymentProviderResponse"
                                             }
                                         }
                                     }
@@ -664,7 +664,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/payment.PaymentProviderRequest"
+                            "$ref": "#/definitions/PaymentProviderRequest"
                         }
                     }
                 ],
@@ -674,13 +674,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/payment.PaymentProviderResponse"
+                                            "$ref": "#/definitions/PaymentProviderResponse"
                                         }
                                     }
                                 }
@@ -690,13 +690,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -726,13 +726,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/payment.PaymentProviderResponse"
+                                            "$ref": "#/definitions/PaymentProviderResponse"
                                         }
                                     }
                                 }
@@ -742,13 +742,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -778,7 +778,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/payment.PaymentProviderRequest"
+                            "$ref": "#/definitions/PaymentProviderRequest"
                         }
                     }
                 ],
@@ -788,13 +788,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/payment.PaymentProviderResponse"
+                                            "$ref": "#/definitions/PaymentProviderResponse"
                                         }
                                     }
                                 }
@@ -804,13 +804,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -836,19 +836,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.SuccessDoc"
+                            "$ref": "#/definitions/SuccessDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -869,7 +869,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
@@ -877,7 +877,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/quote.Quote"
+                                                "$ref": "#/definitions/Quote"
                                             }
                                         }
                                     }
@@ -905,7 +905,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/quote.GetQuoteDTO"
+                            "$ref": "#/definitions/GetQuoteDTO"
                         }
                     }
                 ],
@@ -915,13 +915,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/quote.GetQuoteResponse"
+                                            "$ref": "#/definitions/GetQuoteResponse"
                                         }
                                     }
                                 }
@@ -931,7 +931,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -961,13 +961,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/quote.Quote"
+                                            "$ref": "#/definitions/Quote"
                                         }
                                     }
                                 }
@@ -977,13 +977,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "410": {
                         "description": "Gone",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -1013,7 +1013,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/quote.GetQuoteDTO"
+                            "$ref": "#/definitions/GetQuoteDTO"
                         }
                     }
                 ],
@@ -1023,13 +1023,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/quote.Quote"
+                                            "$ref": "#/definitions/Quote"
                                         }
                                     }
                                 }
@@ -1039,19 +1039,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "410": {
                         "description": "Gone",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -1077,13 +1077,132 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.SuccessDoc"
+                            "$ref": "#/definitions/SuccessDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rates": {
+            "get": {
+                "description": "Returns USD-based exchange rates for the given quote currency from the upstream rate provider.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "rates"
+                ],
+                "summary": "List exchange rates for a quote currency",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "example": "EUR",
+                        "description": "Quote currency code",
+                        "name": "quoteCcy",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/RateObject"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rates/exchange": {
+            "get": {
+                "description": "Returns the buy, mid, and sell rates for the pair. Rates are resolved from the store, or computed from the upstream provider and persisted on first use.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "rates"
+                ],
+                "summary": "Get the exchange rate for a currency pair",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "example": "GHS",
+                        "description": "Source currency code",
+                        "name": "fromCcy",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "example": "XOF",
+                        "description": "Destination currency code",
+                        "name": "toCcy",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/Rate"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -1104,7 +1223,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
@@ -1112,7 +1231,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/user.User"
+                                                "$ref": "#/definitions/User"
                                             }
                                         }
                                     }
@@ -1140,7 +1259,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/user.UserRequest"
+                            "$ref": "#/definitions/UserRequest"
                         }
                     }
                 ],
@@ -1150,13 +1269,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/user.User"
+                                            "$ref": "#/definitions/User"
                                         }
                                     }
                                 }
@@ -1166,13 +1285,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -1202,13 +1321,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/user.User"
+                                            "$ref": "#/definitions/User"
                                         }
                                     }
                                 }
@@ -1218,7 +1337,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -1248,7 +1367,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/user.UserRequest"
+                            "$ref": "#/definitions/UserRequest"
                         }
                     }
                 ],
@@ -1258,13 +1377,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/apiresponse.SuccessDoc"
+                                    "$ref": "#/definitions/SuccessDoc"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/user.User"
+                                            "$ref": "#/definitions/User"
                                         }
                                     }
                                 }
@@ -1274,19 +1393,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -1312,13 +1431,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.SuccessDoc"
+                            "$ref": "#/definitions/SuccessDoc"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.FailureDoc"
+                            "$ref": "#/definitions/FailureDoc"
                         }
                     }
                 }
@@ -1337,7 +1456,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/apiresponse.SuccessDoc"
+                            "$ref": "#/definitions/SuccessDoc"
                         }
                     }
                 }
@@ -1345,7 +1464,20 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "apiresponse.FailureDoc": {
+        "CredentialsRequest": {
+            "type": "object",
+            "properties": {
+                "password": {
+                    "type": "string",
+                    "example": "correct horse battery staple"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "client-01"
+                }
+            }
+        },
+        "FailureDoc": {
             "type": "object",
             "properties": {
                 "code": {
@@ -1360,65 +1492,7 @@ const docTemplate = `{
                 }
             }
         },
-        "apiresponse.SuccessDoc": {
-            "type": "object",
-            "properties": {
-                "data": {},
-                "message": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "auth.CredentialsRequest": {
-            "type": "object",
-            "properties": {
-                "password": {
-                    "type": "string",
-                    "example": "correct horse battery staple"
-                },
-                "username": {
-                    "type": "string",
-                    "example": "client-01"
-                }
-            }
-        },
-        "auth.SignUpResponse": {
-            "type": "object",
-            "properties": {
-                "api_key": {
-                    "type": "string"
-                },
-                "roles": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "username": {
-                    "type": "string"
-                }
-            }
-        },
-        "auth.TokenResponse": {
-            "type": "object",
-            "properties": {
-                "access_token": {
-                    "type": "string"
-                },
-                "expires_in": {
-                    "type": "integer",
-                    "example": 3600
-                },
-                "token_type": {
-                    "type": "string",
-                    "example": "Bearer"
-                }
-            }
-        },
-        "fees.Fee": {
+        "Fee": {
             "type": "object",
             "properties": {
                 "direction": {
@@ -1434,7 +1508,7 @@ const docTemplate = `{
                 "ranges": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/fees.FeeRange"
+                        "$ref": "#/definitions/FeeRange"
                     }
                 },
                 "type": {
@@ -1446,7 +1520,7 @@ const docTemplate = `{
                 }
             }
         },
-        "fees.FeeRange": {
+        "FeeRange": {
             "type": "object",
             "properties": {
                 "id": {
@@ -1467,7 +1541,7 @@ const docTemplate = `{
                 }
             }
         },
-        "fees.FeeRangeRequest": {
+        "FeeRangeRequest": {
             "type": "object",
             "required": [
                 "type"
@@ -1488,7 +1562,7 @@ const docTemplate = `{
                 }
             }
         },
-        "fees.FeeRequest": {
+        "FeeRequest": {
             "type": "object",
             "required": [
                 "direction",
@@ -1505,7 +1579,7 @@ const docTemplate = `{
                 "ranges": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/fees.FeeRangeRequest"
+                        "$ref": "#/definitions/FeeRangeRequest"
                     }
                 },
                 "type": {
@@ -1516,123 +1590,7 @@ const docTemplate = `{
                 }
             }
         },
-        "payment.PaymentMethodRequest": {
-            "type": "object",
-            "properties": {
-                "alias": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "feeAccount": {
-                    "type": "string"
-                },
-                "feeId": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "poolAccount": {
-                    "type": "string"
-                },
-                "providerId": {
-                    "type": "string"
-                },
-                "referenceFormat": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string",
-                    "example": "ACTIVE,DISABLED"
-                },
-                "supportedCurrency": {
-                    "type": "string"
-                }
-            }
-        },
-        "payment.PaymentMethodResponse": {
-            "type": "object",
-            "properties": {
-                "alias": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "feeAccount": {
-                    "type": "string"
-                },
-                "feeId": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "poolAccount": {
-                    "type": "string"
-                },
-                "providerId": {
-                    "type": "string"
-                },
-                "referenceFormat": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string",
-                    "example": "ACTIVE,DISABLED"
-                },
-                "supportedCurrency": {
-                    "type": "string"
-                }
-            }
-        },
-        "payment.PaymentProviderRequest": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string",
-                    "example": "PAYSTACK"
-                },
-                "name": {
-                    "type": "string",
-                    "example": "Paystack"
-                },
-                "status": {
-                    "type": "string",
-                    "example": "ACTIVE,DISABLED"
-                }
-            }
-        },
-        "payment.PaymentProviderResponse": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "paymentMethods": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/payment.PaymentMethodResponse"
-                    }
-                },
-                "status": {
-                    "type": "string",
-                    "example": "ACTIVE,DISABLED"
-                }
-            }
-        },
-        "quote.GetQuoteDTO": {
+        "GetQuoteDTO": {
             "type": "object",
             "required": [
                 "amount",
@@ -1655,7 +1613,7 @@ const docTemplate = `{
                 }
             }
         },
-        "quote.GetQuoteResponse": {
+        "GetQuoteResponse": {
             "type": "object",
             "required": [
                 "amount",
@@ -1685,7 +1643,146 @@ const docTemplate = `{
                 }
             }
         },
-        "quote.Quote": {
+        "PaymentMethodRequest": {
+            "type": "object",
+            "required": [
+                "name",
+                "providerId",
+                "supportedCurrency",
+                "type"
+            ],
+            "properties": {
+                "alias": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "feeAccount": {
+                    "type": "string"
+                },
+                "feeId": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "poolAccount": {
+                    "type": "string"
+                },
+                "providerId": {
+                    "type": "string"
+                },
+                "referenceFormat": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "ACTIVE,DISABLED"
+                },
+                "supportedCurrency": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "MOBILEMONEY",
+                        "BANK"
+                    ]
+                }
+            }
+        },
+        "PaymentMethodResponse": {
+            "type": "object",
+            "properties": {
+                "alias": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "feeAccount": {
+                    "type": "string"
+                },
+                "feeId": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "poolAccount": {
+                    "type": "string"
+                },
+                "providerId": {
+                    "type": "string"
+                },
+                "referenceFormat": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "ACTIVE,DISABLED"
+                },
+                "supportedCurrency": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "PaymentProviderRequest": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "PAYSTACK"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Paystack"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "ACTIVE",
+                        "DISABLED"
+                    ],
+                    "example": "ACTIVE,DISABLED"
+                }
+            }
+        },
+        "PaymentProviderResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "paymentMethods": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PaymentMethodResponse"
+                    }
+                },
+                "status": {
+                    "type": "string",
+                    "example": "ACTIVE,DISABLED"
+                }
+            }
+        },
+        "Quote": {
             "type": "object",
             "properties": {
                 "amount": {
@@ -1701,7 +1798,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "fees": {
-                    "$ref": "#/definitions/fees.Fee"
+                    "$ref": "#/definitions/Fee"
                 },
                 "id": {
                     "type": "string"
@@ -1710,14 +1807,14 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "rate": {
-                    "$ref": "#/definitions/rate.Rate"
+                    "$ref": "#/definitions/Rate"
                 },
                 "updatedAt": {
                     "type": "string"
                 }
             }
         },
-        "rate.Rate": {
+        "Rate": {
             "type": "object",
             "properties": {
                 "buyRate": {
@@ -1746,7 +1843,73 @@ const docTemplate = `{
                 }
             }
         },
-        "user.User": {
+        "RateObject": {
+            "type": "object",
+            "properties": {
+                "base": {
+                    "type": "string",
+                    "example": "USD"
+                },
+                "date": {
+                    "type": "string",
+                    "example": "2026-12-05"
+                },
+                "quote": {
+                    "type": "string",
+                    "example": "GHS"
+                },
+                "rate": {
+                    "type": "number",
+                    "example": 12.5
+                }
+            }
+        },
+        "SignUpResponse": {
+            "type": "object",
+            "properties": {
+                "api_key": {
+                    "type": "string"
+                },
+                "roles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "SuccessDoc": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "TokenResponse": {
+            "type": "object",
+            "properties": {
+                "access_token": {
+                    "type": "string"
+                },
+                "expires_in": {
+                    "type": "integer",
+                    "example": 3600
+                },
+                "token_type": {
+                    "type": "string",
+                    "example": "Bearer"
+                }
+            }
+        },
+        "User": {
             "type": "object",
             "properties": {
                 "id": {
@@ -1763,7 +1926,7 @@ const docTemplate = `{
                 }
             }
         },
-        "user.UserRequest": {
+        "UserRequest": {
             "type": "object",
             "required": [
                 "identifier",

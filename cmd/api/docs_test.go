@@ -45,6 +45,11 @@ func TestSwaggerDocIsServed(t *testing.T) {
 	if len(doc.Paths) == 0 {
 		t.Error("doc.json has no paths; the generated spec was not registered")
 	}
+	for _, path := range []string{"/api/v1/rates", "/api/v1/rates/exchange"} {
+		if _, ok := doc.Paths[path]; !ok {
+			t.Errorf("doc.json is missing %s; regenerate docs with `task swagger`", path)
+		}
+	}
 
 	indexResp, err := app.Test(httptest.NewRequest(fiber.MethodGet, "/docs/index.html", nil))
 	if err != nil {

@@ -51,3 +51,12 @@ type ExchangeRateFilterDTO struct {
 	FromCcy string `query:"fromCcy" validate:"required" example:"GHS"`
 	ToCcy   string `query:"toCcy" validate:"required" example:"XOF"`
 }
+
+// RateObject is the swagger response model for a single upstream exchange rate.
+// It mirrors the provider payload returned by FetchRates.
+type RateObject struct {
+	Date  string  `json:"date" example:"2026-12-05"`
+	Base  string  `json:"base" example:"USD"`
+	Quote string  `json:"quote" example:"GHS"`
+	Rate  float64 `json:"rate" example:"12.5"`
+}

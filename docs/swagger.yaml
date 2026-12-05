@@ -1,6 +1,15 @@
 basePath: /
 definitions:
-  apiresponse.FailureDoc:
+  CredentialsRequest:
+    properties:
+      password:
+        example: correct horse battery staple
+        type: string
+      username:
+        example: client-01
+        type: string
+    type: object
+  FailureDoc:
     properties:
       code:
         type: string
@@ -10,46 +19,7 @@ definitions:
       status:
         type: boolean
     type: object
-  apiresponse.SuccessDoc:
-    properties:
-      data: {}
-      message:
-        type: string
-      status:
-        type: boolean
-    type: object
-  auth.CredentialsRequest:
-    properties:
-      password:
-        example: correct horse battery staple
-        type: string
-      username:
-        example: client-01
-        type: string
-    type: object
-  auth.SignUpResponse:
-    properties:
-      api_key:
-        type: string
-      roles:
-        items:
-          type: string
-        type: array
-      username:
-        type: string
-    type: object
-  auth.TokenResponse:
-    properties:
-      access_token:
-        type: string
-      expires_in:
-        example: 3600
-        type: integer
-      token_type:
-        example: Bearer
-        type: string
-    type: object
-  fees.Fee:
+  Fee:
     properties:
       direction:
         type: string
@@ -60,7 +30,7 @@ definitions:
         type: string
       ranges:
         items:
-          $ref: '#/definitions/fees.FeeRange'
+          $ref: '#/definitions/FeeRange'
         type: array
       type:
         example: RANGE,FIXED,PERCENT
@@ -68,7 +38,7 @@ definitions:
       value:
         type: number
     type: object
-  fees.FeeRange:
+  FeeRange:
     properties:
       id:
         type: string
@@ -82,7 +52,7 @@ definitions:
       value:
         type: number
     type: object
-  fees.FeeRangeRequest:
+  FeeRangeRequest:
     properties:
       maximumAmount:
         type: number
@@ -96,7 +66,7 @@ definitions:
     required:
     - type
     type: object
-  fees.FeeRequest:
+  FeeRequest:
     properties:
       direction:
         type: string
@@ -104,7 +74,7 @@ definitions:
         type: string
       ranges:
         items:
-          $ref: '#/definitions/fees.FeeRangeRequest'
+          $ref: '#/definitions/FeeRangeRequest'
         type: array
       type:
         type: string
@@ -115,85 +85,7 @@ definitions:
     - paymentMethod
     - type
     type: object
-  payment.PaymentMethodRequest:
-    properties:
-      alias:
-        type: string
-      description:
-        type: string
-      feeAccount:
-        type: string
-      feeId:
-        type: string
-      id:
-        type: string
-      name:
-        type: string
-      poolAccount:
-        type: string
-      providerId:
-        type: string
-      referenceFormat:
-        type: string
-      status:
-        example: ACTIVE,DISABLED
-        type: string
-      supportedCurrency:
-        type: string
-    type: object
-  payment.PaymentMethodResponse:
-    properties:
-      alias:
-        type: string
-      description:
-        type: string
-      feeAccount:
-        type: string
-      feeId:
-        type: string
-      id:
-        type: string
-      name:
-        type: string
-      poolAccount:
-        type: string
-      providerId:
-        type: string
-      referenceFormat:
-        type: string
-      status:
-        example: ACTIVE,DISABLED
-        type: string
-      supportedCurrency:
-        type: string
-    type: object
-  payment.PaymentProviderRequest:
-    properties:
-      id:
-        example: PAYSTACK
-        type: string
-      name:
-        example: Paystack
-        type: string
-      status:
-        example: ACTIVE,DISABLED
-        type: string
-    type: object
-  payment.PaymentProviderResponse:
-    properties:
-      id:
-        type: string
-      name:
-        type: string
-      paymentMethods:
-        items:
-          $ref: '#/definitions/payment.PaymentMethodResponse'
-        type: array
-      status:
-        example: ACTIVE,DISABLED
-        type: string
-    type: object
-  quote.GetQuoteDTO:
+  GetQuoteDTO:
     properties:
       amount:
         type: number
@@ -209,7 +101,7 @@ definitions:
     - identifier
     - sourceCcy
     type: object
-  quote.GetQuoteResponse:
+  GetQuoteResponse:
     properties:
       amount:
         type: number
@@ -229,7 +121,102 @@ definitions:
     - amount
     - identifier
     type: object
-  quote.Quote:
+  PaymentMethodRequest:
+    properties:
+      alias:
+        type: string
+      description:
+        type: string
+      feeAccount:
+        type: string
+      feeId:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      poolAccount:
+        type: string
+      providerId:
+        type: string
+      referenceFormat:
+        type: string
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+      supportedCurrency:
+        type: string
+      type:
+        enum:
+        - MOBILEMONEY
+        - BANK
+        type: string
+    required:
+    - name
+    - providerId
+    - supportedCurrency
+    - type
+    type: object
+  PaymentMethodResponse:
+    properties:
+      alias:
+        type: string
+      description:
+        type: string
+      feeAccount:
+        type: string
+      feeId:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      poolAccount:
+        type: string
+      providerId:
+        type: string
+      referenceFormat:
+        type: string
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+      supportedCurrency:
+        type: string
+      type:
+        type: string
+    type: object
+  PaymentProviderRequest:
+    properties:
+      code:
+        example: PAYSTACK
+        type: string
+      name:
+        example: Paystack
+        type: string
+      status:
+        enum:
+        - ACTIVE
+        - DISABLED
+        example: ACTIVE,DISABLED
+        type: string
+    type: object
+  PaymentProviderResponse:
+    properties:
+      code:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      paymentMethods:
+        items:
+          $ref: '#/definitions/PaymentMethodResponse'
+        type: array
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+    type: object
+  Quote:
     properties:
       amount:
         type: number
@@ -240,17 +227,17 @@ definitions:
       expiresAt:
         type: string
       fees:
-        $ref: '#/definitions/fees.Fee'
+        $ref: '#/definitions/Fee'
       id:
         type: string
       identifier:
         type: string
       rate:
-        $ref: '#/definitions/rate.Rate'
+        $ref: '#/definitions/Rate'
       updatedAt:
         type: string
     type: object
-  rate.Rate:
+  Rate:
     properties:
       buyRate:
         type: number
@@ -269,7 +256,52 @@ definitions:
       updatedAt:
         type: string
     type: object
-  user.User:
+  RateObject:
+    properties:
+      base:
+        example: USD
+        type: string
+      date:
+        example: "2026-12-05"
+        type: string
+      quote:
+        example: GHS
+        type: string
+      rate:
+        example: 12.5
+        type: number
+    type: object
+  SignUpResponse:
+    properties:
+      api_key:
+        type: string
+      roles:
+        items:
+          type: string
+        type: array
+      username:
+        type: string
+    type: object
+  SuccessDoc:
+    properties:
+      data: {}
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  TokenResponse:
+    properties:
+      access_token:
+        type: string
+      expires_in:
+        example: 3600
+        type: integer
+      token_type:
+        example: Bearer
+        type: string
+    type: object
+  User:
     properties:
       id:
         type: string
@@ -280,7 +312,7 @@ definitions:
       name:
         type: string
     type: object
-  user.UserRequest:
+  UserRequest:
     properties:
       identifier:
         type: string
@@ -312,7 +344,7 @@ paths:
         name: credentials
         required: true
         schema:
-          $ref: '#/definitions/auth.CredentialsRequest'
+          $ref: '#/definitions/CredentialsRequest'
       produces:
       - application/json
       responses:
@@ -320,23 +352,23 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/auth.SignUpResponse'
+                  $ref: '#/definitions/SignUpResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Register a client
       tags:
       - auth
@@ -351,7 +383,7 @@ paths:
         name: credentials
         required: true
         schema:
-          $ref: '#/definitions/auth.CredentialsRequest'
+          $ref: '#/definitions/CredentialsRequest'
       produces:
       - application/json
       responses:
@@ -359,23 +391,23 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/auth.TokenResponse'
+                  $ref: '#/definitions/TokenResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Create a JWT
       tags:
       - auth
@@ -388,11 +420,11 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/fees.Fee'
+                    $ref: '#/definitions/Fee'
                   type: array
               type: object
       summary: List fees
@@ -407,7 +439,7 @@ paths:
         name: fee
         required: true
         schema:
-          $ref: '#/definitions/fees.FeeRequest'
+          $ref: '#/definitions/FeeRequest'
       produces:
       - application/json
       responses:
@@ -415,15 +447,15 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/fees.Fee'
+                  $ref: '#/definitions/Fee'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Create a fee
       tags:
       - fees
@@ -441,15 +473,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/apiresponse.SuccessDoc'
+            $ref: '#/definitions/SuccessDoc'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Delete a fee
       tags:
       - fees
@@ -467,19 +499,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/fees.Fee'
+                  $ref: '#/definitions/Fee'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Get a fee by ID
       tags:
       - fees
@@ -497,7 +529,7 @@ paths:
         name: fee
         required: true
         schema:
-          $ref: '#/definitions/fees.FeeRequest'
+          $ref: '#/definitions/FeeRequest'
       produces:
       - application/json
       responses:
@@ -505,19 +537,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/fees.Fee'
+                  $ref: '#/definitions/Fee'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Update a fee
       tags:
       - fees
@@ -530,11 +562,11 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/payment.PaymentMethodResponse'
+                    $ref: '#/definitions/PaymentMethodResponse'
                   type: array
               type: object
       summary: List payment methods
@@ -549,7 +581,7 @@ paths:
         name: method
         required: true
         schema:
-          $ref: '#/definitions/payment.PaymentMethodRequest'
+          $ref: '#/definitions/PaymentMethodRequest'
       produces:
       - application/json
       responses:
@@ -557,15 +589,15 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/payment.PaymentMethodResponse'
+                  $ref: '#/definitions/PaymentMethodResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Create a payment method
       tags:
       - payment-methods
@@ -583,15 +615,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/apiresponse.SuccessDoc'
+            $ref: '#/definitions/SuccessDoc'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Delete a payment method
       tags:
       - payment-methods
@@ -609,19 +641,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/payment.PaymentMethodResponse'
+                  $ref: '#/definitions/PaymentMethodResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Get a payment method by ID
       tags:
       - payment-methods
@@ -639,7 +671,7 @@ paths:
         name: method
         required: true
         schema:
-          $ref: '#/definitions/payment.PaymentMethodRequest'
+          $ref: '#/definitions/PaymentMethodRequest'
       produces:
       - application/json
       responses:
@@ -647,19 +679,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/payment.PaymentMethodResponse'
+                  $ref: '#/definitions/PaymentMethodResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Update a payment method
       tags:
       - payment-methods
@@ -672,11 +704,11 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/payment.PaymentProviderResponse'
+                    $ref: '#/definitions/PaymentProviderResponse'
                   type: array
               type: object
       summary: List payment providers with their methods
@@ -691,7 +723,7 @@ paths:
         name: provider
         required: true
         schema:
-          $ref: '#/definitions/payment.PaymentProviderRequest'
+          $ref: '#/definitions/PaymentProviderRequest'
       produces:
       - application/json
       responses:
@@ -699,19 +731,19 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/payment.PaymentProviderResponse'
+                  $ref: '#/definitions/PaymentProviderResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Create a payment provider
       tags:
       - payment-providers
@@ -729,15 +761,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/apiresponse.SuccessDoc'
+            $ref: '#/definitions/SuccessDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Delete a payment provider
       tags:
       - payment-providers
@@ -755,19 +787,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/payment.PaymentProviderResponse'
+                  $ref: '#/definitions/PaymentProviderResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Get a payment provider by ID
       tags:
       - payment-providers
@@ -785,7 +817,7 @@ paths:
         name: provider
         required: true
         schema:
-          $ref: '#/definitions/payment.PaymentProviderRequest'
+          $ref: '#/definitions/PaymentProviderRequest'
       produces:
       - application/json
       responses:
@@ -793,19 +825,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/payment.PaymentProviderResponse'
+                  $ref: '#/definitions/PaymentProviderResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Update a payment provider
       tags:
       - payment-providers
@@ -818,11 +850,11 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/quote.Quote'
+                    $ref: '#/definitions/Quote'
                   type: array
               type: object
       summary: List active exchange quotes
@@ -837,7 +869,7 @@ paths:
         name: quote
         required: true
         schema:
-          $ref: '#/definitions/quote.GetQuoteDTO'
+          $ref: '#/definitions/GetQuoteDTO'
       produces:
       - application/json
       responses:
@@ -845,15 +877,15 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/quote.GetQuoteResponse'
+                  $ref: '#/definitions/GetQuoteResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Create an exchange quote
       tags:
       - quotes
@@ -871,11 +903,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/apiresponse.SuccessDoc'
+            $ref: '#/definitions/SuccessDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Delete an exchange quote
       tags:
       - quotes
@@ -893,19 +925,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/quote.Quote'
+                  $ref: '#/definitions/Quote'
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "410":
           description: Gone
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Get an exchange quote
       tags:
       - quotes
@@ -923,7 +955,7 @@ paths:
         name: quote
         required: true
         schema:
-          $ref: '#/definitions/quote.GetQuoteDTO'
+          $ref: '#/definitions/GetQuoteDTO'
       produces:
       - application/json
       responses:
@@ -931,26 +963,103 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/quote.Quote'
+                  $ref: '#/definitions/Quote'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "410":
           description: Gone
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Refresh an exchange quote
       tags:
       - quotes
+  /api/v1/rates:
+    get:
+      description: Returns USD-based exchange rates for the given quote currency from
+        the upstream rate provider.
+      parameters:
+      - description: Quote currency code
+        example: EUR
+        in: query
+        name: quoteCcy
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/RateObject'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: List exchange rates for a quote currency
+      tags:
+      - rates
+  /api/v1/rates/exchange:
+    get:
+      description: Returns the buy, mid, and sell rates for the pair. Rates are resolved
+        from the store, or computed from the upstream provider and persisted on first
+        use.
+      parameters:
+      - description: Source currency code
+        example: GHS
+        in: query
+        name: fromCcy
+        required: true
+        type: string
+      - description: Destination currency code
+        example: XOF
+        in: query
+        name: toCcy
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/Rate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: Get the exchange rate for a currency pair
+      tags:
+      - rates
   /api/v1/users:
     get:
       produces:
@@ -960,11 +1069,11 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/user.User'
+                    $ref: '#/definitions/User'
                   type: array
               type: object
       summary: List users
@@ -979,7 +1088,7 @@ paths:
         name: user
         required: true
         schema:
-          $ref: '#/definitions/user.UserRequest'
+          $ref: '#/definitions/UserRequest'
       produces:
       - application/json
       responses:
@@ -987,19 +1096,19 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/user.User'
+                  $ref: '#/definitions/User'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Create a user
       tags:
       - users
@@ -1017,11 +1126,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/apiresponse.SuccessDoc'
+            $ref: '#/definitions/SuccessDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Delete a user
       tags:
       - users
@@ -1039,15 +1148,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/user.User'
+                  $ref: '#/definitions/User'
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Get a user by ID or identifier
       tags:
       - users
@@ -1065,7 +1174,7 @@ paths:
         name: user
         required: true
         schema:
-          $ref: '#/definitions/user.UserRequest'
+          $ref: '#/definitions/UserRequest'
       produces:
       - application/json
       responses:
@@ -1073,23 +1182,23 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/apiresponse.SuccessDoc'
+            - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/user.User'
+                  $ref: '#/definitions/User'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/apiresponse.FailureDoc'
+            $ref: '#/definitions/FailureDoc'
       summary: Update a user
       tags:
       - users
@@ -1101,7 +1210,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/apiresponse.SuccessDoc'
+            $ref: '#/definitions/SuccessDoc'
       summary: Check API health
       tags:
       - Infrastructure
