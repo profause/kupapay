@@ -1640,6 +1640,18 @@ const docTemplate = `{
                 },
                 "identifier": {
                     "type": "string"
+                },
+                "receiveAmount": {
+                    "type": "number"
+                },
+                "receiveCurrency": {
+                    "type": "string"
+                },
+                "sendCurrency": {
+                    "type": "string"
+                },
+                "totalAmount": {
+                    "type": "number"
                 }
             }
         },
