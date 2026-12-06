@@ -3,6 +3,7 @@ package quote
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -95,13 +96,17 @@ type GetQuoteDTO struct {
 }
 
 type GetQuoteResponse struct {
-	ID           uuid.UUID       `json:"id"`
-	Amount       decimal.Decimal `json:"amount" validate:"required"`
-	Identifier   string          `json:"identifier" validate:"required"`
-	Direction    string          `json:"direction"`
-	ExpiresAt    time.Time       `json:"expiresAt"`
-	Fee          decimal.Decimal `json:"fee"`
-	ExchangeRate decimal.Decimal `json:"exchangeRate"`
+	ID              uuid.UUID       `json:"id,omitempty"`
+	Amount          decimal.Decimal `json:"amount" validate:"required"`
+	Identifier      string          `json:"identifier" validate:"required"`
+	Direction       string          `json:"direction"`
+	ExpiresAt       time.Time       `json:"expiresAt"`
+	Fee             decimal.Decimal `json:"fee"`
+	ExchangeRate    decimal.Decimal `json:"exchangeRate"`
+	TotalAmount     decimal.Decimal `json:"totalAmount"`
+	ReceiveAmount   decimal.Decimal `json:"receiveAmount,omitempty"`
+	SendCurrency    string          `json:"sendCurrency,omitempty"`
+	ReceiveCurrency string          `json:"receiveCurrency,omitempty"`
 }
 
 func quoteResponse(quote *Quote) (*GetQuoteResponse, error) {
@@ -109,14 +114,22 @@ func quoteResponse(quote *Quote) (*GetQuoteResponse, error) {
 	if err != nil {
 		return nil, fmt.Errorf("calculate quote fee: %w", err)
 	}
+	totalAmount := quote.Amount.Add(fee)
+	sendCurrency, receiveCurrency, _ := strings.Cut(quote.Direction, "_")
+	receiveAmount := quote.Amount.Mul(quote.Rate.MidRate)
+
 	return &GetQuoteResponse{
-		ID:           quote.ID,
-		Identifier:   quote.Identifier,
-		Amount:       quote.Amount,
-		Direction:    quote.Direction,
-		Fee:          fee,
-		ExchangeRate: quote.Rate.MidRate,
-		ExpiresAt:    quote.ExpiresAt,
+		ID:              quote.ID,
+		Identifier:      quote.Identifier,
+		Amount:          quote.Amount,
+		Direction:       quote.Direction,
+		Fee:             fee,
+		TotalAmount:     totalAmount,
+		ExchangeRate:    quote.Rate.MidRate,
+		ExpiresAt:       quote.ExpiresAt,
+		SendCurrency:    sendCurrency,
+		ReceiveCurrency: receiveCurrency,
+		ReceiveAmount:   receiveAmount,
 	}, nil
 }
 

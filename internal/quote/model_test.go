@@ -101,6 +101,35 @@ func TestQuoteModelToQuoteResponseCalculatesFeeByType(t *testing.T) {
 	}
 }
 
+func TestQuoteResponseSplitsDirectionIntoCurrencies(t *testing.T) {
+	tests := []struct {
+		name        string
+		direction   string
+		wantSend    string
+		wantReceive string
+	}{
+		{name: "currency pair", direction: "USD_GHS", wantSend: "USD", wantReceive: "GHS"},
+		{name: "missing separator", direction: "USD", wantSend: "USD", wantReceive: ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := quoteResponse(&Quote{
+				Direction: tt.direction,
+				Amount:    decimal.NewFromInt(100),
+				Fees:      fees.Fee{Type: fees.FeeTypeFixed, Value: decimal.NewFromInt(2)},
+			})
+			if err != nil {
+				t.Fatalf("quoteResponse() error = %v", err)
+			}
+			if got.SendCurrency != tt.wantSend || got.ReceiveCurrency != tt.wantReceive {
+				t.Fatalf("quoteResponse() currencies = %q/%q, want %q/%q",
+					got.SendCurrency, got.ReceiveCurrency, tt.wantSend, tt.wantReceive)
+			}
+		})
+	}
+}
+
 func TestQuoteModelToQuoteResponsePropagatesFeeRangeError(t *testing.T) {
 	feeJSON, err := json.Marshal(fees.Fee{Type: fees.FeeTypeRange})
 	if err != nil {
