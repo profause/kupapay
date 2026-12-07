@@ -87,15 +87,15 @@ func TestQuoteModelToQuoteResponseCalculatesFeeByType(t *testing.T) {
 				Rate:       &rate.RateModel{MidRate: decimal.NewFromFloat(12.5)},
 			}
 
-			got, err := model.toQuoteResponse()
+			got, err := model.ToQuoteResponse()
 			if err != nil {
-				t.Fatalf("toQuoteResponse() error = %v", err)
+				t.Fatalf("ToQuoteResponse() error = %v", err)
 			}
 			if !got.Fee.Equal(tt.want) {
-				t.Fatalf("toQuoteResponse() fee = %s, want %s", got.Fee, tt.want)
+				t.Fatalf("ToQuoteResponse() fee = %s, want %s", got.Fee, tt.want)
 			}
 			if !got.ExchangeRate.Equal(model.Rate.MidRate) {
-				t.Fatalf("toQuoteResponse() exchange rate = %s, want %s", got.ExchangeRate, model.Rate.MidRate)
+				t.Fatalf("ToQuoteResponse() exchange rate = %s, want %s", got.ExchangeRate, model.Rate.MidRate)
 			}
 		})
 	}
@@ -114,7 +114,7 @@ func TestQuoteResponseSplitsDirectionIntoCurrencies(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := quoteResponse(&Quote{
+			got, err := QuoteResponse(&Quote{
 				Direction: tt.direction,
 				Amount:    decimal.NewFromInt(100),
 				Fees:      fees.Fee{Type: fees.FeeTypeFixed, Value: decimal.NewFromInt(2)},
@@ -141,7 +141,7 @@ func TestQuoteModelToQuoteResponsePropagatesFeeRangeError(t *testing.T) {
 		Rate:   &rate.RateModel{},
 	}
 
-	if _, err := model.toQuoteResponse(); !errors.Is(err, fees.ErrFeeRangeNotFound) {
-		t.Fatalf("toQuoteResponse() error = %v, want %v", err, fees.ErrFeeRangeNotFound)
+	if _, err := model.ToQuoteResponse(); !errors.Is(err, fees.ErrFeeRangeNotFound) {
+		t.Fatalf("ToQuoteResponse() error = %v, want %v", err, fees.ErrFeeRangeNotFound)
 	}
 }

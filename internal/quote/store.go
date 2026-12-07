@@ -75,7 +75,7 @@ func (s *Store) Create(ctx context.Context, quote *Quote) (*QuoteModel, error) {
 	return model, nil
 }
 
-func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*Quote, error) {
+func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*QuoteModel, error) {
 	model := new(QuoteModel)
 	err := s.db.NewSelect().
 		Model(model).
@@ -88,10 +88,10 @@ func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*Quote, error) {
 	if err != nil {
 		return nil, fmt.Errorf("select quote: %w", err)
 	}
-	return model.toQuote()
+	return model, nil
 }
 
-func (s *Store) GetByIdentifier(ctx context.Context, identifier string, amount decimal.Decimal, direction string) (*Quote, error) {
+func (s *Store) GetByIdentifier(ctx context.Context, identifier string, amount decimal.Decimal, direction string) (*QuoteModel, error) {
 	model := new(QuoteModel)
 	err := s.db.NewSelect().
 		Model(model).
@@ -108,13 +108,13 @@ func (s *Store) GetByIdentifier(ctx context.Context, identifier string, amount d
 	if err != nil {
 		return nil, fmt.Errorf("select quote: %w", err)
 	}
-	return model.toQuote()
+	return model, nil
 }
 
-func (s *Store) ListActive(ctx context.Context, now time.Time) ([]Quote, error) {
-	models := make([]QuoteModel, 0)
+func (s *Store) ListActive(ctx context.Context, now time.Time) ([]*QuoteModel, error) {
+	quotes := make([]*QuoteModel, 0)
 	if err := s.db.NewSelect().
-		Model(&models).
+		Model(&quotes).
 		Relation("Rate").
 		Where("quote.expires_at > ?", now).
 		Order("quote.created_at DESC").
@@ -122,18 +122,10 @@ func (s *Store) ListActive(ctx context.Context, now time.Time) ([]Quote, error) 
 		return nil, fmt.Errorf("select active quotes: %w", err)
 	}
 
-	quotes := make([]Quote, 0, len(models))
-	for i := range models {
-		quote, err := models[i].toQuote()
-		if err != nil {
-			return nil, err
-		}
-		quotes = append(quotes, *quote)
-	}
 	return quotes, nil
 }
 
-func (s *Store) Update(ctx context.Context, quote *Quote) (*Quote, error) {
+func (s *Store) Update(ctx context.Context, quote *Quote) (*QuoteModel, error) {
 	feesJSON, err := json.Marshal(quote.Fees)
 	if err != nil {
 		return nil, fmt.Errorf("encode quote fees: %w", err)
@@ -168,7 +160,7 @@ func (s *Store) Update(ctx context.Context, quote *Quote) (*Quote, error) {
 	if rows == 0 {
 		return nil, ErrNotFound
 	}
-	return model.toQuote()
+	return model, nil
 }
 
 func (s *Store) Delete(ctx context.Context, id uuid.UUID) error {

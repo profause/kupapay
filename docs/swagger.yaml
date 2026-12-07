@@ -1,5 +1,28 @@
 basePath: /
 definitions:
+  Beneficiary:
+    properties:
+      accountNumber:
+        maxLength: 64
+        type: string
+      address:
+        maxLength: 256
+        type: string
+      metadata:
+        additionalProperties: true
+        type: object
+      name:
+        maxLength: 128
+        type: string
+      paymentMethod:
+        maxLength: 32
+        type: string
+    required:
+    - accountNumber
+    - address
+    - name
+    - paymentMethod
+    type: object
   CreatePaymentMethodRequest:
     properties:
       alias:
@@ -193,6 +216,49 @@ definitions:
     - amount
     - identifier
     type: object
+  PaymentInstructionsRequest:
+    properties:
+      direction:
+        example: GHS_XOF
+        type: string
+      method:
+        description: |-
+          Method is the payment method ID, alias, or name as listed by the
+          payment methods endpoint (e.g. "MTN").
+        example: MTN
+        maxLength: 128
+        type: string
+    required:
+    - direction
+    - method
+    type: object
+  PaymentInstructionsResponse:
+    properties:
+      account:
+        example: "0244000000"
+        type: string
+      alias:
+        example: MTN
+        type: string
+      currency:
+        example: GHS
+        type: string
+      direction:
+        example: GHS_XOF
+        type: string
+      method:
+        example: MTN Mobile Money
+        type: string
+      providerName:
+        example: MTN Ghana
+        type: string
+      referenceFormat:
+        example: KP-{id}
+        type: string
+      type:
+        example: MOBILEMONEY,BANK
+        type: string
+    type: object
   PaymentMethodResponse:
     properties:
       alias:
@@ -294,6 +360,18 @@ definitions:
         example: 12.5
         type: number
     type: object
+  Sender:
+    properties:
+      address:
+        type: string
+      mobileNumber:
+        type: string
+      name:
+        maxLength: 128
+        type: string
+    required:
+    - name
+    type: object
   SignUpResponse:
     properties:
       api_key:
@@ -322,6 +400,72 @@ definitions:
         type: integer
       token_type:
         example: Bearer
+        type: string
+    type: object
+  TransferRequest:
+    properties:
+      amount:
+        type: number
+      beneficiary:
+        $ref: '#/definitions/Beneficiary'
+      direction:
+        type: string
+      identifier:
+        description: how the quote is resolved
+        maxLength: 128
+        type: string
+      reference:
+        maxLength: 64
+        type: string
+      sender:
+        $ref: '#/definitions/Sender'
+      status:
+        description: |-
+          Status is ignored on create (a transfer always starts in DRAFT) and
+          applied on update when provided.
+        enum:
+        - DRAFT
+        - AWAITING_PAYMENT
+        - PAYMENT_SUBMITTED
+        - PAYMENT_REJECTED
+        - PAYMENT_CONFIRMED
+        - PAYOUT_IN_PROGRESS
+        - PAID
+        - FAILED
+        - CANCELLED
+        - EXPIRED
+        type: string
+    required:
+    - amount
+    - beneficiary
+    - direction
+    - identifier
+    - reference
+    - sender
+    type: object
+  TransferResponse:
+    properties:
+      amount:
+        type: number
+      beneficiary:
+        $ref: '#/definitions/Beneficiary'
+      createdAt:
+        type: string
+      direction:
+        type: string
+      id:
+        type: string
+      identifier:
+        type: string
+      quote:
+        $ref: '#/definitions/GetQuoteResponse'
+      reference:
+        type: string
+      sender:
+        $ref: '#/definitions/Sender'
+      status:
+        type: string
+      updatedAt:
         type: string
     type: object
   User:
@@ -576,6 +720,42 @@ paths:
       summary: Update a fee
       tags:
       - fees
+  /api/v1/payment/instruction:
+    post:
+      consumes:
+      - application/json
+      description: Returns the pool account a sender must pay into, along with the
+        method and provider details, for the chosen payment method and direction.
+      parameters:
+      - description: Payment method choice
+        in: body
+        name: instructions
+        required: true
+        schema:
+          $ref: '#/definitions/PaymentInstructionsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/PaymentInstructionsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: Get payment instructions for a payment method
+      tags:
+      - payment-instructions
   /api/v1/payment/methods:
     get:
       produces:
@@ -883,6 +1063,165 @@ paths:
       summary: Update a payment provider
       tags:
       - payment-providers
+  /api/v1/payment/transfers:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/TransferResponse'
+                  type: array
+              type: object
+      summary: List transfers
+      tags:
+      - transfers
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Transfer details
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/TransferRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/TransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: Create a transfer
+      tags:
+      - transfers
+  /api/v1/payment/transfers/{id}:
+    delete:
+      description: Soft-deletes the transfer so its reference stays auditable.
+      parameters:
+      - description: Transfer UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SuccessDoc'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: Delete a transfer
+      tags:
+      - transfers
+    get:
+      parameters:
+      - description: Transfer UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/TransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: Get a transfer by ID
+      tags:
+      - transfers
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Transfer UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated transfer details
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/TransferRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/TransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: Update a transfer
+      tags:
+      - transfers
   /api/v1/quotes:
     get:
       produces:

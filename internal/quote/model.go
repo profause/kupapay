@@ -74,6 +74,13 @@ func (model *QuoteModel) toQuote() (*Quote, error) {
 	return quote, nil
 }
 
+// ToQuote converts the stored model into its domain representation. It lets
+// other packages embed a quote in their own responses without duplicating the
+// bun-to-domain mapping.
+func (model *QuoteModel) ToQuote() (*Quote, error) {
+	return model.toQuote()
+}
+
 func rateToModel(value rate.Rate) *rate.RateModel {
 	return &rate.RateModel{
 		ID:        value.ID,
@@ -109,7 +116,7 @@ type GetQuoteResponse struct {
 	ReceiveCurrency string          `json:"receiveCurrency,omitempty"`
 }
 
-func quoteResponse(quote *Quote) (*GetQuoteResponse, error) {
+func QuoteResponse(quote *Quote) (*GetQuoteResponse, error) {
 	fee, err := quote.Fees.CalculateFee(quote.Amount)
 	if err != nil {
 		return nil, fmt.Errorf("calculate quote fee: %w", err)
@@ -133,10 +140,10 @@ func quoteResponse(quote *Quote) (*GetQuoteResponse, error) {
 	}, nil
 }
 
-func (model *QuoteModel) toQuoteResponse() (*GetQuoteResponse, error) {
+func (model *QuoteModel) ToQuoteResponse() (*GetQuoteResponse, error) {
 	quote, err := model.toQuote()
 	if err != nil {
 		return nil, err
 	}
-	return quoteResponse(quote)
+	return QuoteResponse(quote)
 }

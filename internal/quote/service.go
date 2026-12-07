@@ -14,7 +14,7 @@ import (
 	"go.uber.org/fx"
 )
 
-const QuoteLifetime = 3 * time.Minute
+const QuoteLifetime = 10 * time.Minute
 
 var (
 	ErrInvalidQuote = errors.New("amount, identifier, and currencies are required; amount must be positive")
@@ -24,7 +24,7 @@ var (
 type Service interface {
 	Create(ctx context.Context, request GetQuoteDTO) (*GetQuoteResponse, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*Quote, error)
-	List(ctx context.Context) ([]Quote, error)
+	List(ctx context.Context) ([]*Quote, error)
 	Update(ctx context.Context, id uuid.UUID, request GetQuoteDTO) (*Quote, error)
 	Delete(ctx context.Context, id uuid.UUID) error
 }
@@ -73,7 +73,7 @@ func (s *service) Create(ctx context.Context, request GetQuoteDTO) (*GetQuoteRes
 	switch {
 	case err == nil:
 		if s.now().Before(existing.ExpiresAt) {
-			return quoteResponse(existing)
+			return (existing).ToQuoteResponse()
 		}
 	case errors.Is(err, ErrNotFound):
 		existing = nil
@@ -96,7 +96,7 @@ func (s *service) Create(ctx context.Context, request GetQuoteDTO) (*GetQuoteRes
 		if err != nil {
 			return nil, err
 		}
-		return quoteResponse(refreshed)
+		return (refreshed).ToQuoteResponse()
 	}
 
 	quote.CreatedAt = now
@@ -104,7 +104,7 @@ func (s *service) Create(ctx context.Context, request GetQuoteDTO) (*GetQuoteRes
 	if err != nil {
 		return nil, err
 	}
-	return quoteModel.toQuoteResponse()
+	return quoteModel.ToQuoteResponse()
 }
 
 func (s *service) GetByID(ctx context.Context, id uuid.UUID) (*Quote, error) {
@@ -115,20 +115,26 @@ func (s *service) GetByID(ctx context.Context, id uuid.UUID) (*Quote, error) {
 	if !s.now().Before(quote.ExpiresAt) {
 		return nil, ErrExpired
 	}
-	return quote, nil
+	return quote.toQuote()
 }
 
-func (s *service) List(ctx context.Context) ([]Quote, error) {
+func (s *service) List(ctx context.Context) ([]*Quote, error) {
 	now := s.now()
-	quotes, err := s.store.ListActive(ctx, now)
+	models, err := s.store.ListActive(ctx, now)
 	if err != nil {
 		return nil, err
 	}
-	active := quotes[:0]
-	for _, quote := range quotes {
-		if now.Before(quote.ExpiresAt) {
-			active = append(active, quote)
+
+	active := make([]*Quote, 0, len(models))
+	for _, model := range models {
+		if !now.Before(model.ExpiresAt) {
+			continue
 		}
+		quote, err := model.ToQuote()
+		if err != nil {
+			return nil, err
+		}
+		active = append(active, quote)
 	}
 	return active, nil
 }
@@ -147,7 +153,11 @@ func (s *service) Update(ctx context.Context, id uuid.UUID, request GetQuoteDTO)
 	updated.CreatedAt = existing.CreatedAt
 	updated.UpdatedAt = now
 	updated.ExpiresAt = now.Add(QuoteLifetime)
-	return s.store.Update(ctx, updated)
+	result, err := s.store.Update(ctx, updated)
+	if err != nil {
+		return nil, err
+	}
+	return (result).ToQuote()
 }
 
 func (s *service) Delete(ctx context.Context, id uuid.UUID) error {

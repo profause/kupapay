@@ -33,8 +33,8 @@ func (s *handlerServiceStub) GetByID(context.Context, uuid.UUID) (*Quote, error)
 	return s.quote, nil
 }
 
-func (s *handlerServiceStub) List(context.Context) ([]Quote, error) {
-	return []Quote{*s.quote}, nil
+func (s *handlerServiceStub) List(context.Context) ([]*Quote, error) {
+	return []*Quote{s.quote}, nil
 }
 
 func (s *handlerServiceStub) Update(_ context.Context, id uuid.UUID, request GetQuoteDTO) (*Quote, error) {

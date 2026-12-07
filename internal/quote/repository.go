@@ -10,9 +10,9 @@ import (
 
 type repository interface {
 	Create(ctx context.Context, quote *Quote) (*QuoteModel, error)
-	GetByID(ctx context.Context, id uuid.UUID) (*Quote, error)
-	ListActive(ctx context.Context, now time.Time) ([]Quote, error)
-	Update(ctx context.Context, quote *Quote) (*Quote, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*QuoteModel, error)
+	ListActive(ctx context.Context, now time.Time) ([]*QuoteModel, error)
+	Update(ctx context.Context, quote *Quote) (*QuoteModel, error)
 	Delete(ctx context.Context, id uuid.UUID) error
-	GetByIdentifier(ctx context.Context, identifier string, amount decimal.Decimal, direction string) (*Quote, error)
+	GetByIdentifier(ctx context.Context, identifier string, amount decimal.Decimal, direction string) (*QuoteModel, error)
 }

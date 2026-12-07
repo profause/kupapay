@@ -371,6 +371,64 @@
                 }
             }
         },
+        "/api/v1/payment/instruction": {
+            "post": {
+                "description": "Returns the pool account a sender must pay into, along with the method and provider details, for the chosen payment method and direction.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "payment-instructions"
+                ],
+                "summary": "Get payment instructions for a payment method",
+                "parameters": [
+                    {
+                        "description": "Payment method choice",
+                        "name": "instructions",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/PaymentInstructionsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/PaymentInstructionsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/payment/methods": {
             "get": {
                 "produces": [
@@ -874,6 +932,266 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payment/transfers": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "transfers"
+                ],
+                "summary": "List transfers",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/TransferResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "transfers"
+                ],
+                "summary": "Create a transfer",
+                "parameters": [
+                    {
+                        "description": "Transfer details",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/TransferRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/TransferResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "410": {
+                        "description": "Gone",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payment/transfers/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "transfers"
+                ],
+                "summary": "Get a transfer by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Transfer UUID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/TransferResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "transfers"
+                ],
+                "summary": "Update a transfer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Transfer UUID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated transfer details",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/TransferRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/TransferResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "410": {
+                        "description": "Gone",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Soft-deletes the transfer so its reference stays auditable.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "transfers"
+                ],
+                "summary": "Delete a transfer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Transfer UUID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SuccessDoc"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/FailureDoc"
                         }
@@ -1491,6 +1809,37 @@
         }
     },
     "definitions": {
+        "Beneficiary": {
+            "type": "object",
+            "required": [
+                "accountNumber",
+                "address",
+                "name",
+                "paymentMethod"
+            ],
+            "properties": {
+                "accountNumber": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "address": {
+                    "type": "string",
+                    "maxLength": 256
+                },
+                "metadata": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 128
+                },
+                "paymentMethod": {
+                    "type": "string",
+                    "maxLength": 32
+                }
+            }
+        },
         "CreatePaymentMethodRequest": {
             "type": "object",
             "required": [
@@ -1776,6 +2125,62 @@
                 }
             }
         },
+        "PaymentInstructionsRequest": {
+            "type": "object",
+            "required": [
+                "direction",
+                "method"
+            ],
+            "properties": {
+                "direction": {
+                    "type": "string",
+                    "example": "GHS_XOF"
+                },
+                "method": {
+                    "description": "Method is the payment method ID, alias, or name as listed by the\npayment methods endpoint (e.g. \"MTN\").",
+                    "type": "string",
+                    "maxLength": 128,
+                    "example": "MTN"
+                }
+            }
+        },
+        "PaymentInstructionsResponse": {
+            "type": "object",
+            "properties": {
+                "account": {
+                    "type": "string",
+                    "example": "0244000000"
+                },
+                "alias": {
+                    "type": "string",
+                    "example": "MTN"
+                },
+                "currency": {
+                    "type": "string",
+                    "example": "GHS"
+                },
+                "direction": {
+                    "type": "string",
+                    "example": "GHS_XOF"
+                },
+                "method": {
+                    "type": "string",
+                    "example": "MTN Mobile Money"
+                },
+                "providerName": {
+                    "type": "string",
+                    "example": "MTN Ghana"
+                },
+                "referenceFormat": {
+                    "type": "string",
+                    "example": "KP-{id}"
+                },
+                "type": {
+                    "type": "string",
+                    "example": "MOBILEMONEY,BANK"
+                }
+            }
+        },
         "PaymentMethodResponse": {
             "type": "object",
             "properties": {
@@ -1926,6 +2331,24 @@
                 }
             }
         },
+        "Sender": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "mobileNumber": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 128
+                }
+            }
+        },
         "SignUpResponse": {
             "type": "object",
             "properties": {
@@ -1968,6 +2391,94 @@
                 "token_type": {
                     "type": "string",
                     "example": "Bearer"
+                }
+            }
+        },
+        "TransferRequest": {
+            "type": "object",
+            "required": [
+                "amount",
+                "beneficiary",
+                "direction",
+                "identifier",
+                "reference",
+                "sender"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "beneficiary": {
+                    "$ref": "#/definitions/Beneficiary"
+                },
+                "direction": {
+                    "type": "string"
+                },
+                "identifier": {
+                    "description": "how the quote is resolved",
+                    "type": "string",
+                    "maxLength": 128
+                },
+                "reference": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "sender": {
+                    "$ref": "#/definitions/Sender"
+                },
+                "status": {
+                    "description": "Status is ignored on create (a transfer always starts in DRAFT) and\napplied on update when provided.",
+                    "type": "string",
+                    "enum": [
+                        "DRAFT",
+                        "AWAITING_PAYMENT",
+                        "PAYMENT_SUBMITTED",
+                        "PAYMENT_REJECTED",
+                        "PAYMENT_CONFIRMED",
+                        "PAYOUT_IN_PROGRESS",
+                        "PAID",
+                        "FAILED",
+                        "CANCELLED",
+                        "EXPIRED"
+                    ]
+                }
+            }
+        },
+        "TransferResponse": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "beneficiary": {
+                    "$ref": "#/definitions/Beneficiary"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "direction": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "identifier": {
+                    "type": "string"
+                },
+                "quote": {
+                    "$ref": "#/definitions/GetQuoteResponse"
+                },
+                "reference": {
+                    "type": "string"
+                },
+                "sender": {
+                    "$ref": "#/definitions/Sender"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
                 }
             }
         },

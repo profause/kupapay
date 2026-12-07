@@ -13,8 +13,10 @@ import (
 	_ "github.com/profause/kupapay/docs"
 	"github.com/profause/kupapay/internal/auth"
 	"github.com/profause/kupapay/internal/fees"
+	instructions "github.com/profause/kupapay/internal/payment/instructions"
 	methods "github.com/profause/kupapay/internal/payment/methods"
 	providers "github.com/profause/kupapay/internal/payment/providers"
+	transfer "github.com/profause/kupapay/internal/payment/transfer"
 	"github.com/profause/kupapay/internal/quote"
 	"github.com/profause/kupapay/internal/rate"
 	"github.com/profause/kupapay/internal/user"
@@ -37,6 +39,8 @@ func registerRoutes(
 	feeHandler *fees.Handler,
 	methodHandler *methods.Handler,
 	providerHandler *providers.Handler,
+	transferHandler *transfer.Handler,
+	instructionsHandler *instructions.Handler,
 ) *fiber.App {
 	app := fiber.New(fiber.Config{
 		AppName:     cfg.App.Name,
@@ -90,6 +94,8 @@ func registerRoutes(
 		feeHandler,
 		methodHandler,
 		providerHandler,
+		transferHandler,
+		instructionsHandler,
 	}
 	for _, m := range mountables {
 		m.Mount(surfaces)
