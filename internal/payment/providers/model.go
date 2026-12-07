@@ -30,11 +30,11 @@ type PaymentProviderModel struct {
 }
 
 type PaymentProviderResponse struct {
-	ID             uuid.UUID                       `json:"id"`
-	Code           string                          `json:"code"`
-	Name           string                          `json:"name"`
-	PaymentMethods []methods.PaymentMethodResponse `json:"paymentMethods"`
-	Status         string                          `json:"status" example:"ACTIVE,DISABLED"`
+	ID             uuid.UUID                             `json:"id"`
+	Code           string                                `json:"code"`
+	Name           string                                `json:"name"`
+	PaymentMethods []methods.CreatePaymentMethodResponse `json:"paymentMethods"`
+	Status         string                                `json:"status" example:"ACTIVE,DISABLED"`
 }
 
 func (model *PaymentProviderModel) ToResponse() *PaymentProviderResponse {
@@ -42,7 +42,7 @@ func (model *PaymentProviderModel) ToResponse() *PaymentProviderResponse {
 		ID:             model.ID,
 		Code:           model.Code,
 		Name:           model.Name,
-		PaymentMethods: make([]methods.PaymentMethodResponse, 0, len(model.PaymentMethods)),
+		PaymentMethods: make([]methods.CreatePaymentMethodResponse, 0, len(model.PaymentMethods)),
 		Status:         model.Status,
 	}
 	for i := range model.PaymentMethods {

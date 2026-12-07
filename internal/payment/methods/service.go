@@ -12,10 +12,12 @@ import (
 var ErrInvalidPaymentMethod = errors.New("payment method fields are invalid")
 
 type Service interface {
-	Create(ctx context.Context, request PaymentMethodRequest) (*PaymentMethodResponse, error)
-	GetByID(ctx context.Context, id uuid.UUID) (*PaymentMethodResponse, error)
-	List(ctx context.Context) ([]PaymentMethodResponse, error)
-	Update(ctx context.Context, id uuid.UUID, request PaymentMethodRequest) (*PaymentMethodResponse, error)
+	Create(ctx context.Context, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*CreatePaymentMethodResponse, error)
+	List(ctx context.Context) ([]CreatePaymentMethodResponse, error)
+	ListSm(ctx context.Context) ([]PaymentMethodResponse, error)
+
+	Update(ctx context.Context, id uuid.UUID, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error)
 	Delete(ctx context.Context, id uuid.UUID) error
 }
 
@@ -39,7 +41,7 @@ func NewService(p ServiceParams) (Service, error) {
 	return &service{store: p.Store}, nil
 }
 
-func (s *service) Create(ctx context.Context, request PaymentMethodRequest) (*PaymentMethodResponse, error) {
+func (s *service) Create(ctx context.Context, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error) {
 	normalized, err := normalizePaymentMethod(request)
 	if err != nil {
 		return nil, err
@@ -47,15 +49,29 @@ func (s *service) Create(ctx context.Context, request PaymentMethodRequest) (*Pa
 	return s.store.Create(ctx, normalized)
 }
 
-func (s *service) GetByID(ctx context.Context, id uuid.UUID) (*PaymentMethodResponse, error) {
+func (s *service) GetByID(ctx context.Context, id uuid.UUID) (*CreatePaymentMethodResponse, error) {
 	return s.store.GetByID(ctx, id)
 }
 
-func (s *service) List(ctx context.Context) ([]PaymentMethodResponse, error) {
+func (s *service) List(ctx context.Context) ([]CreatePaymentMethodResponse, error) {
 	return s.store.List(ctx)
 }
 
-func (s *service) Update(ctx context.Context, id uuid.UUID, request PaymentMethodRequest) (*PaymentMethodResponse, error) {
+func (s *service) ListSm(ctx context.Context) ([]PaymentMethodResponse, error) {
+	paymentMethods, err := s.store.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	shortResponses := make([]PaymentMethodResponse, len(paymentMethods))
+	for i, pm := range paymentMethods {
+		shortResponses[i] = *pm.ToShortResponse()
+	}
+
+	return shortResponses, nil
+}
+
+func (s *service) Update(ctx context.Context, id uuid.UUID, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error) {
 	normalized, err := normalizePaymentMethod(request)
 	if err != nil {
 		return nil, err
@@ -67,7 +83,7 @@ func (s *service) Delete(ctx context.Context, id uuid.UUID) error {
 	return s.store.Delete(ctx, id)
 }
 
-func normalizePaymentMethod(request PaymentMethodRequest) (PaymentMethodRequest, error) {
+func normalizePaymentMethod(request CreatePaymentMethodRequest) (CreatePaymentMethodRequest, error) {
 	request.ID = uuid.Nil
 	request.Name = strings.TrimSpace(request.Name)
 	request.Type = strings.TrimSpace(request.Type)

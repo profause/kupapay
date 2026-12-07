@@ -39,8 +39,8 @@ func NewHandler(p HandlerParams) *Handler {
 // @Tags payment-methods
 // @Accept json
 // @Produce json
-// @Param method body PaymentMethodRequest true "Payment method details"
-// @Success 201 {object} apiresponse.SuccessDoc{data=PaymentMethodResponse}
+// @Param method body CreatePaymentMethodRequest true "Payment method details"
+// @Success 201 {object} apiresponse.SuccessDoc{data=CreatePaymentMethodResponse}
 // @Failure 400 {object} apiresponse.FailureDoc
 // @Router /api/v1/payment/methods [post]
 func (h *Handler) Create(c fiber.Ctx) error {
@@ -60,7 +60,7 @@ func (h *Handler) Create(c fiber.Ctx) error {
 // @Tags payment-methods
 // @Produce json
 // @Param id path string true "Payment method UUID"
-// @Success 200 {object} apiresponse.SuccessDoc{data=PaymentMethodResponse}
+// @Success 200 {object} apiresponse.SuccessDoc{data=CreatePaymentMethodResponse}
 // @Failure 400 {object} apiresponse.FailureDoc
 // @Failure 404 {object} apiresponse.FailureDoc
 // @Router /api/v1/payment/methods/{id} [get]
@@ -80,10 +80,24 @@ func (h *Handler) GetByID(c fiber.Ctx) error {
 // @Summary List payment methods
 // @Tags payment-methods
 // @Produce json
-// @Success 200 {object} apiresponse.SuccessDoc{data=[]PaymentMethodResponse}
+// @Success 200 {object} apiresponse.SuccessDoc{data=[]CreatePaymentMethodResponse}
 // @Router /api/v1/payment/methods [get]
 func (h *Handler) List(c fiber.Ctx) error {
 	methods, err := h.service.List(c.Context())
+	if err != nil {
+		return h.handleError(c, err)
+	}
+	return apiresponse.Success(c, http.StatusOK, methods, "Payment methods retrieved")
+}
+
+// List godoc
+// @Summary List payment methods
+// @Tags payment-methods
+// @Produce json
+// @Success 200 {object} apiresponse.SuccessDoc{data=[]PaymentMethodResponse}
+// @Router /api/v1/payment/methods/sm [get]
+func (h *Handler) ListSm(c fiber.Ctx) error {
+	methods, err := h.service.ListSm(c.Context())
 	if err != nil {
 		return h.handleError(c, err)
 	}
@@ -96,8 +110,8 @@ func (h *Handler) List(c fiber.Ctx) error {
 // @Accept json
 // @Produce json
 // @Param id path string true "Payment method UUID"
-// @Param method body PaymentMethodRequest true "Updated payment method details"
-// @Success 200 {object} apiresponse.SuccessDoc{data=PaymentMethodResponse}
+// @Param method body CreatePaymentMethodRequest true "Updated payment method details"
+// @Success 200 {object} apiresponse.SuccessDoc{data=CreatePaymentMethodResponse}
 // @Failure 400 {object} apiresponse.FailureDoc
 // @Failure 404 {object} apiresponse.FailureDoc
 // @Router /api/v1/payment/methods/{id} [put]
@@ -137,10 +151,10 @@ func (h *Handler) Delete(c fiber.Ctx) error {
 	return apiresponse.Success(c, http.StatusOK, fiber.Map{"id": id}, "Payment method deleted")
 }
 
-func (h *Handler) bindRequest(c fiber.Ctx) (PaymentMethodRequest, error) {
-	var request PaymentMethodRequest
+func (h *Handler) bindRequest(c fiber.Ctx) (CreatePaymentMethodRequest, error) {
+	var request CreatePaymentMethodRequest
 	if err := h.validator.BindAndValidate(c, &request); err != nil {
-		return PaymentMethodRequest{}, err
+		return CreatePaymentMethodRequest{}, err
 	}
 	return request, nil
 }

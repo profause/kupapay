@@ -56,7 +56,7 @@ func NewStore(p StoreParams) (*Store, error) {
 	return store, nil
 }
 
-func (s *Store) Create(ctx context.Context, request PaymentMethodRequest) (*PaymentMethodResponse, error) {
+func (s *Store) Create(ctx context.Context, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error) {
 	if err := s.requireProvider(ctx, request.ProviderId); err != nil {
 		return nil, err
 	}
@@ -87,7 +87,7 @@ func (s *Store) Create(ctx context.Context, request PaymentMethodRequest) (*Paym
 	return model.ToResponse(), nil
 }
 
-func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*PaymentMethodResponse, error) {
+func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*CreatePaymentMethodResponse, error) {
 	model := new(PaymentMethodModel)
 	err := s.db.NewSelect().
 		Model(model).
@@ -102,7 +102,7 @@ func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*PaymentMethodRespon
 	return model.ToResponse(), nil
 }
 
-func (s *Store) List(ctx context.Context) ([]PaymentMethodResponse, error) {
+func (s *Store) List(ctx context.Context) ([]CreatePaymentMethodResponse, error) {
 	models := make([]PaymentMethodModel, 0)
 	if err := s.db.NewSelect().
 		Model(&models).
@@ -111,14 +111,14 @@ func (s *Store) List(ctx context.Context) ([]PaymentMethodResponse, error) {
 		return nil, fmt.Errorf("select payment methods: %w", err)
 	}
 
-	methods := make([]PaymentMethodResponse, 0, len(models))
+	methods := make([]CreatePaymentMethodResponse, 0, len(models))
 	for i := range models {
 		methods = append(methods, *models[i].ToResponse())
 	}
 	return methods, nil
 }
 
-func (s *Store) Update(ctx context.Context, id uuid.UUID, request PaymentMethodRequest) (*PaymentMethodResponse, error) {
+func (s *Store) Update(ctx context.Context, id uuid.UUID, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error) {
 	if err := s.requireProvider(ctx, request.ProviderId); err != nil {
 		return nil, err
 	}

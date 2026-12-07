@@ -9,40 +9,40 @@ import (
 )
 
 type methodStoreStub struct {
-	created *PaymentMethodRequest
-	updated *PaymentMethodRequest
+	created *CreatePaymentMethodRequest
+	updated *CreatePaymentMethodRequest
 	id      uuid.UUID
 	err     error
 }
 
-func (s *methodStoreStub) Create(_ context.Context, request PaymentMethodRequest) (*PaymentMethodResponse, error) {
+func (s *methodStoreStub) Create(_ context.Context, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error) {
 	s.created = &request
 	if s.err != nil {
 		return nil, s.err
 	}
-	return &PaymentMethodResponse{ID: uuid.New(), Name: request.Name, Status: request.Status}, nil
+	return &CreatePaymentMethodResponse{ID: uuid.New(), Name: request.Name, Status: request.Status}, nil
 }
 
-func (*methodStoreStub) GetByID(context.Context, uuid.UUID) (*PaymentMethodResponse, error) {
-	return &PaymentMethodResponse{}, nil
+func (*methodStoreStub) GetByID(context.Context, uuid.UUID) (*CreatePaymentMethodResponse, error) {
+	return &CreatePaymentMethodResponse{}, nil
 }
 
-func (*methodStoreStub) List(context.Context) ([]PaymentMethodResponse, error) {
-	return []PaymentMethodResponse{}, nil
+func (*methodStoreStub) List(context.Context) ([]CreatePaymentMethodResponse, error) {
+	return []CreatePaymentMethodResponse{}, nil
 }
 
-func (s *methodStoreStub) Update(_ context.Context, id uuid.UUID, request PaymentMethodRequest) (*PaymentMethodResponse, error) {
+func (s *methodStoreStub) Update(_ context.Context, id uuid.UUID, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error) {
 	s.id = id
 	s.updated = &request
-	return &PaymentMethodResponse{ID: id, Name: request.Name, Status: request.Status}, nil
+	return &CreatePaymentMethodResponse{ID: id, Name: request.Name, Status: request.Status}, nil
 }
 
 func (s *methodStoreStub) Delete(context.Context, uuid.UUID) error {
 	return s.err
 }
 
-func validPaymentMethodRequest() PaymentMethodRequest {
-	return PaymentMethodRequest{
+func validCreatePaymentMethodRequest() CreatePaymentMethodRequest {
+	return CreatePaymentMethodRequest{
 		Name:              "Bank Transfer",
 		ProviderId:        "paystack",
 		SupportedCurrency: "ghs",
@@ -56,7 +56,7 @@ func TestServiceCreateNormalizesPaymentMethod(t *testing.T) {
 	store := new(methodStoreStub)
 	svc := &service{store: store}
 
-	request := validPaymentMethodRequest()
+	request := validCreatePaymentMethodRequest()
 	request.Name = "  Bank Transfer "
 	request.ProviderId = " paystack "
 	request.SupportedCurrency = " ghs "
@@ -81,7 +81,7 @@ func TestServiceCreateDefaultsStatusToActive(t *testing.T) {
 	store := new(methodStoreStub)
 	svc := &service{store: store}
 
-	request := validPaymentMethodRequest()
+	request := validCreatePaymentMethodRequest()
 	request.Status = ""
 	if _, err := svc.Create(context.Background(), request); err != nil {
 		t.Fatalf("Create() error = %v", err)
@@ -94,22 +94,22 @@ func TestServiceCreateDefaultsStatusToActive(t *testing.T) {
 func TestServiceRejectsInvalidPaymentMethod(t *testing.T) {
 	tests := []struct {
 		name   string
-		mutate func(*PaymentMethodRequest)
+		mutate func(*CreatePaymentMethodRequest)
 	}{
-		{name: "missing name", mutate: func(r *PaymentMethodRequest) { r.Name = " " }},
-		{name: "missing provider", mutate: func(r *PaymentMethodRequest) { r.ProviderId = "" }},
-		{name: "missing currency", mutate: func(r *PaymentMethodRequest) { r.SupportedCurrency = "" }},
-		{name: "missing fee account", mutate: func(r *PaymentMethodRequest) { r.FeeAccount = "" }},
-		{name: "missing pool account", mutate: func(r *PaymentMethodRequest) { r.PoolAccount = "" }},
-		{name: "missing reference format", mutate: func(r *PaymentMethodRequest) { r.ReferenceFormat = "" }},
-		{name: "unknown status", mutate: func(r *PaymentMethodRequest) { r.Status = "PAUSED" }},
+		{name: "missing name", mutate: func(r *CreatePaymentMethodRequest) { r.Name = " " }},
+		{name: "missing provider", mutate: func(r *CreatePaymentMethodRequest) { r.ProviderId = "" }},
+		{name: "missing currency", mutate: func(r *CreatePaymentMethodRequest) { r.SupportedCurrency = "" }},
+		{name: "missing fee account", mutate: func(r *CreatePaymentMethodRequest) { r.FeeAccount = "" }},
+		{name: "missing pool account", mutate: func(r *CreatePaymentMethodRequest) { r.PoolAccount = "" }},
+		{name: "missing reference format", mutate: func(r *CreatePaymentMethodRequest) { r.ReferenceFormat = "" }},
+		{name: "unknown status", mutate: func(r *CreatePaymentMethodRequest) { r.Status = "PAUSED" }},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := new(methodStoreStub)
 			svc := &service{store: store}
-			request := validPaymentMethodRequest()
+			request := validCreatePaymentMethodRequest()
 			tt.mutate(&request)
 
 			_, err := svc.Create(context.Background(), request)
@@ -128,7 +128,7 @@ func TestServiceUpdateUsesPathID(t *testing.T) {
 	svc := &service{store: store}
 	id := uuid.New()
 
-	request := validPaymentMethodRequest()
+	request := validCreatePaymentMethodRequest()
 	request.ID = uuid.New()
 	if _, err := svc.Update(context.Background(), id, request); err != nil {
 		t.Fatalf("Update() error = %v", err)

@@ -401,7 +401,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/PaymentMethodResponse"
+                                                "$ref": "#/definitions/CreatePaymentMethodResponse"
                                             }
                                         }
                                     }
@@ -429,7 +429,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/PaymentMethodRequest"
+                            "$ref": "#/definitions/CreatePaymentMethodRequest"
                         }
                     }
                 ],
@@ -445,7 +445,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/PaymentMethodResponse"
+                                            "$ref": "#/definitions/CreatePaymentMethodResponse"
                                         }
                                     }
                                 }
@@ -456,6 +456,40 @@ const docTemplate = `{
                         "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payment/methods/sm": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "payment-methods"
+                ],
+                "summary": "List payment methods",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/PaymentMethodResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     }
                 }
@@ -491,7 +525,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/PaymentMethodResponse"
+                                            "$ref": "#/definitions/CreatePaymentMethodResponse"
                                         }
                                     }
                                 }
@@ -537,7 +571,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/PaymentMethodRequest"
+                            "$ref": "#/definitions/CreatePaymentMethodRequest"
                         }
                     }
                 ],
@@ -553,7 +587,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/PaymentMethodResponse"
+                                            "$ref": "#/definitions/CreatePaymentMethodResponse"
                                         }
                                     }
                                 }
@@ -1464,6 +1498,100 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "CreatePaymentMethodRequest": {
+            "type": "object",
+            "required": [
+                "name",
+                "providerId",
+                "supportedCurrency",
+                "type"
+            ],
+            "properties": {
+                "alias": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "feeAccount": {
+                    "type": "string"
+                },
+                "feeId": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "poolAccount": {
+                    "type": "string"
+                },
+                "providerId": {
+                    "type": "string"
+                },
+                "referenceFormat": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "ACTIVE,DISABLED"
+                },
+                "supportedCurrency": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "MOBILEMONEY",
+                        "BANK"
+                    ]
+                }
+            }
+        },
+        "CreatePaymentMethodResponse": {
+            "type": "object",
+            "properties": {
+                "alias": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "feeAccount": {
+                    "type": "string"
+                },
+                "feeId": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "poolAccount": {
+                    "type": "string"
+                },
+                "providerId": {
+                    "type": "string"
+                },
+                "referenceFormat": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "ACTIVE,DISABLED"
+                },
+                "supportedCurrency": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "CredentialsRequest": {
             "type": "object",
             "properties": {
@@ -1655,93 +1783,22 @@ const docTemplate = `{
                 }
             }
         },
-        "PaymentMethodRequest": {
-            "type": "object",
-            "required": [
-                "name",
-                "providerId",
-                "supportedCurrency",
-                "type"
-            ],
-            "properties": {
-                "alias": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "feeAccount": {
-                    "type": "string"
-                },
-                "feeId": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "poolAccount": {
-                    "type": "string"
-                },
-                "providerId": {
-                    "type": "string"
-                },
-                "referenceFormat": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string",
-                    "example": "ACTIVE,DISABLED"
-                },
-                "supportedCurrency": {
-                    "type": "string"
-                },
-                "type": {
-                    "type": "string",
-                    "enum": [
-                        "MOBILEMONEY",
-                        "BANK"
-                    ]
-                }
-            }
-        },
         "PaymentMethodResponse": {
             "type": "object",
             "properties": {
                 "alias": {
                     "type": "string"
                 },
-                "description": {
-                    "type": "string"
-                },
-                "feeAccount": {
-                    "type": "string"
-                },
-                "feeId": {
-                    "type": "string"
-                },
                 "id": {
                     "type": "string"
                 },
                 "name": {
                     "type": "string"
                 },
-                "poolAccount": {
-                    "type": "string"
-                },
                 "providerId": {
                     "type": "string"
                 },
                 "referenceFormat": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string",
-                    "example": "ACTIVE,DISABLED"
-                },
-                "supportedCurrency": {
                     "type": "string"
                 },
                 "type": {
@@ -1785,7 +1842,7 @@ const docTemplate = `{
                 "paymentMethods": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/PaymentMethodResponse"
+                        "$ref": "#/definitions/CreatePaymentMethodResponse"
                     }
                 },
                 "status": {

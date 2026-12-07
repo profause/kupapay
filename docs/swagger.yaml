@@ -1,5 +1,69 @@
 basePath: /
 definitions:
+  CreatePaymentMethodRequest:
+    properties:
+      alias:
+        type: string
+      description:
+        type: string
+      feeAccount:
+        type: string
+      feeId:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      poolAccount:
+        type: string
+      providerId:
+        type: string
+      referenceFormat:
+        type: string
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+      supportedCurrency:
+        type: string
+      type:
+        enum:
+        - MOBILEMONEY
+        - BANK
+        type: string
+    required:
+    - name
+    - providerId
+    - supportedCurrency
+    - type
+    type: object
+  CreatePaymentMethodResponse:
+    properties:
+      alias:
+        type: string
+      description:
+        type: string
+      feeAccount:
+        type: string
+      feeId:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      poolAccount:
+        type: string
+      providerId:
+        type: string
+      referenceFormat:
+        type: string
+      status:
+        example: ACTIVE,DISABLED
+        type: string
+      supportedCurrency:
+        type: string
+      type:
+        type: string
+    type: object
   CredentialsRequest:
     properties:
       password:
@@ -129,66 +193,17 @@ definitions:
     - amount
     - identifier
     type: object
-  PaymentMethodRequest:
-    properties:
-      alias:
-        type: string
-      description:
-        type: string
-      feeAccount:
-        type: string
-      feeId:
-        type: string
-      id:
-        type: string
-      name:
-        type: string
-      poolAccount:
-        type: string
-      providerId:
-        type: string
-      referenceFormat:
-        type: string
-      status:
-        example: ACTIVE,DISABLED
-        type: string
-      supportedCurrency:
-        type: string
-      type:
-        enum:
-        - MOBILEMONEY
-        - BANK
-        type: string
-    required:
-    - name
-    - providerId
-    - supportedCurrency
-    - type
-    type: object
   PaymentMethodResponse:
     properties:
       alias:
         type: string
-      description:
-        type: string
-      feeAccount:
-        type: string
-      feeId:
-        type: string
       id:
         type: string
       name:
         type: string
-      poolAccount:
-        type: string
       providerId:
         type: string
       referenceFormat:
-        type: string
-      status:
-        example: ACTIVE,DISABLED
-        type: string
-      supportedCurrency:
         type: string
       type:
         type: string
@@ -218,7 +233,7 @@ definitions:
         type: string
       paymentMethods:
         items:
-          $ref: '#/definitions/PaymentMethodResponse'
+          $ref: '#/definitions/CreatePaymentMethodResponse'
         type: array
       status:
         example: ACTIVE,DISABLED
@@ -574,7 +589,7 @@ paths:
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/PaymentMethodResponse'
+                    $ref: '#/definitions/CreatePaymentMethodResponse'
                   type: array
               type: object
       summary: List payment methods
@@ -589,7 +604,7 @@ paths:
         name: method
         required: true
         schema:
-          $ref: '#/definitions/PaymentMethodRequest'
+          $ref: '#/definitions/CreatePaymentMethodRequest'
       produces:
       - application/json
       responses:
@@ -600,7 +615,7 @@ paths:
             - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/PaymentMethodResponse'
+                  $ref: '#/definitions/CreatePaymentMethodResponse'
               type: object
         "400":
           description: Bad Request
@@ -652,7 +667,7 @@ paths:
             - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/PaymentMethodResponse'
+                  $ref: '#/definitions/CreatePaymentMethodResponse'
               type: object
         "400":
           description: Bad Request
@@ -679,7 +694,7 @@ paths:
         name: method
         required: true
         schema:
-          $ref: '#/definitions/PaymentMethodRequest'
+          $ref: '#/definitions/CreatePaymentMethodRequest'
       produces:
       - application/json
       responses:
@@ -690,7 +705,7 @@ paths:
             - $ref: '#/definitions/SuccessDoc'
             - properties:
                 data:
-                  $ref: '#/definitions/PaymentMethodResponse'
+                  $ref: '#/definitions/CreatePaymentMethodResponse'
               type: object
         "400":
           description: Bad Request
@@ -701,6 +716,25 @@ paths:
           schema:
             $ref: '#/definitions/FailureDoc'
       summary: Update a payment method
+      tags:
+      - payment-methods
+  /api/v1/payment/methods/sm:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/PaymentMethodResponse'
+                  type: array
+              type: object
+      summary: List payment methods
       tags:
       - payment-methods
   /api/v1/payment/providers:

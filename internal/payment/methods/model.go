@@ -29,7 +29,7 @@ func NormalizeStatus(value string) (string, bool) {
 	}
 }
 
-type PaymentMethodRequest struct {
+type CreatePaymentMethodRequest struct {
 	ID                uuid.UUID `json:"id"`
 	Name              string    `json:"name" validate:"required"`
 	Type              string    `json:"type" validate:"required,oneof=MOBILEMONEY BANK"`
@@ -63,11 +63,11 @@ type PaymentMethodModel struct {
 	UpdatedAt         time.Time      `bun:"updated_at,type:timestamp,notnull,nullzero,default:current_timestamp"`
 }
 
-type PaymentMethodResponse struct {
+type CreatePaymentMethodResponse struct {
 	ID                uuid.UUID `json:"id"`
 	Name              string    `json:"name"`
 	Type              string    `json:"type"`
-	ProviderId        string    `json:"providerId"`
+	ProviderID        string    `json:"providerId"`
 	Alias             string    `json:"alias" validate:"omitempty"`
 	Description       string    `json:"description"`
 	SupportedCurrency string    `json:"supportedCurrency"`
@@ -78,15 +78,24 @@ type PaymentMethodResponse struct {
 	ReferenceFormat   string    `json:"referenceFormat,omitempty"`
 }
 
+type PaymentMethodResponse struct {
+	ID              uuid.UUID `json:"id"`
+	Name            string    `json:"name"`
+	Type            string    `json:"type"`
+	ProviderID      string    `json:"providerId"`
+	Alias           string    `json:"alias" validate:"omitempty"`
+	ReferenceFormat string    `json:"referenceFormat,omitempty"`
+}
+
 // ToResponse converts the stored payment method into its API representation.
 // It is exported so other packages can embed payment methods in their own
 // responses.
-func (model *PaymentMethodModel) ToResponse() *PaymentMethodResponse {
-	return &PaymentMethodResponse{
+func (model *PaymentMethodModel) ToResponse() *CreatePaymentMethodResponse {
+	return &CreatePaymentMethodResponse{
 		ID:                model.ID,
 		Name:              model.Name,
 		Type:              model.Type,
-		ProviderId:        model.ProviderID,
+		ProviderID:        model.ProviderID,
 		Alias:             model.Alias,
 		Description:       model.Description,
 		SupportedCurrency: model.SupportedCurrency,
@@ -95,5 +104,16 @@ func (model *PaymentMethodModel) ToResponse() *PaymentMethodResponse {
 		PoolAccount:       model.PoolAccount,
 		FeeId:             model.FeeID,
 		ReferenceFormat:   model.ReferenceFormat,
+	}
+}
+
+func (model *CreatePaymentMethodResponse) ToShortResponse() *PaymentMethodResponse {
+	return &PaymentMethodResponse{
+		ID:              model.ID,
+		Name:            model.Name,
+		Type:            model.Type,
+		ProviderID:      model.ProviderID,
+		Alias:           model.Alias,
+		ReferenceFormat: model.ReferenceFormat,
 	}
 }
