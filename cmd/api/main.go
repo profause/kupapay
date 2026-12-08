@@ -1,4 +1,5 @@
-//go:generate go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g main.go -d .,../../internal/auth,../../internal/user,../../internal/rate,../../internal/quote,../../internal/fees,../../internal/payment/methods,../../internal/payment/providers,../../internal/payment/transfer,../../internal/payment/instructions,../../pkg/apiresponse -o ../../docs
+//go:generate go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g cmd/api/main.go -d ../.. -o ../../docs --parseInternal --parseDependency --useStructName
+//go:generate go run github.com/profause/kupapay/cmd/openapi
 
 package main
 

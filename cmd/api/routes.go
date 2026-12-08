@@ -8,9 +8,9 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/gofiber/fiber/v3/middleware/recover"
-	// Blank import registers the generated Swagger spec with swag. Without it,
-	// the swaggo handler has nothing to serve and /docs/doc.json returns 500.
-	_ "github.com/profause/kupapay/docs"
+	// The docs package registers the Swagger 2.0 spec with swag and embeds the
+	// generated OpenAPI 3 document served at /docs/openapi.json.
+	"github.com/profause/kupapay/docs"
 	"github.com/profause/kupapay/internal/auth"
 	"github.com/profause/kupapay/internal/fees"
 	instructions "github.com/profause/kupapay/internal/payment/instructions"
@@ -74,7 +74,13 @@ func registerRoutes(
 
 	// Infrastructure routes are unversioned and stable across migration phases.
 	app.Get("/health", healthCheck)
-	app.Get("/docs/*", swaggo.HandlerDefault)
+	// The OpenAPI 3 document is registered before the wildcard so it is served
+	// as-is; the swagger UI at /docs/ is configured to load it.
+	app.Get("/docs/openapi.json", openAPIDocument)
+	app.Get("/docs/*", swaggo.New(swaggo.Config{
+		Title: "KupaPay API",
+		URL:   "/docs/openapi.json",
+	}))
 
 	// Pre-built routers per auth scope. Handlers pick which fields to mount on.
 	surfaces := routing.NewSurfaces(routing.Config{
@@ -116,6 +122,12 @@ const multipartOverhead = 1 << 20 // 1 MiB
 // @Router /health [get]
 func healthCheck(c fiber.Ctx) error {
 	return apiresponse.Success(c, fiber.StatusOK, fiber.Map{"status": "ok"}, "")
+}
+
+// openAPIDocument serves the OpenAPI 3 document embedded in docs.OpenAPI.
+func openAPIDocument(c fiber.Ctx) error {
+	c.Set(fiber.HeaderContentType, fiber.MIMEApplicationJSONCharsetUTF8)
+	return c.Send(docs.OpenAPI)
 }
 
 // buildGlobalRateLimitPolicy translates RateLimitConfig into a Policy. Returns

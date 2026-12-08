@@ -11,7 +11,7 @@ import (
 type PaymentProviderRequest struct {
 	Code   string `json:"code" example:"PAYSTACK"`
 	Name   string `json:"name" example:"Paystack"`
-	Status string `json:"status" validate:"omitempty,oneof=ACTIVE DISABLED" example:"ACTIVE,DISABLED"`
+	Status string `json:"status" validate:"omitempty,oneof=ACTIVE DISABLED" example:"ACTIVE"`
 }
 
 // PaymentProviderModel is the stored representation of a payment provider.

@@ -2221,7 +2221,7 @@
                         "ACTIVE",
                         "DISABLED"
                     ],
-                    "example": "ACTIVE,DISABLED"
+                    "example": "ACTIVE"
                 }
             }
         },

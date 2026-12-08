@@ -123,6 +123,12 @@ tasks:
       # full-import-path names (github_com_bitnob_..._apikey.APIKeyResponse) that
       # --parseDependency produces by default.
       - go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -g cmd/api/main.go -o docs --parseInternal --parseDependency --useStructName
+      - task: openapi
+
+  openapi:
+    desc: Convert the generated Swagger 2.0 document into OpenAPI 3
+    cmds:
+      - go run ./cmd/openapi
 
   generate:dashboards:
     desc: Generate provisioned Grafana dashboards from Go definitions

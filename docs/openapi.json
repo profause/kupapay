@@ -1,0 +1,2835 @@
+{
+    "components": {
+        "schemas": {
+            "Beneficiary": {
+                "properties": {
+                    "accountNumber": {
+                        "maxLength": 64,
+                        "type": "string"
+                    },
+                    "address": {
+                        "maxLength": 256,
+                        "type": "string"
+                    },
+                    "metadata": {
+                        "additionalProperties": true,
+                        "type": "object"
+                    },
+                    "name": {
+                        "maxLength": 128,
+                        "type": "string"
+                    },
+                    "paymentMethod": {
+                        "maxLength": 32,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "accountNumber",
+                    "address",
+                    "name",
+                    "paymentMethod"
+                ],
+                "type": "object"
+            },
+            "CreatePaymentMethodRequest": {
+                "properties": {
+                    "alias": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "feeAccount": {
+                        "type": "string"
+                    },
+                    "feeId": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "poolAccount": {
+                        "type": "string"
+                    },
+                    "providerId": {
+                        "type": "string"
+                    },
+                    "referenceFormat": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "example": "ACTIVE,DISABLED",
+                        "type": "string"
+                    },
+                    "supportedCurrency": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "enum": [
+                            "MOBILEMONEY",
+                            "BANK"
+                        ],
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "providerId",
+                    "supportedCurrency",
+                    "type"
+                ],
+                "type": "object"
+            },
+            "CreatePaymentMethodResponse": {
+                "properties": {
+                    "alias": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "feeAccount": {
+                        "type": "string"
+                    },
+                    "feeId": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "poolAccount": {
+                        "type": "string"
+                    },
+                    "providerId": {
+                        "type": "string"
+                    },
+                    "referenceFormat": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "example": "ACTIVE,DISABLED",
+                        "type": "string"
+                    },
+                    "supportedCurrency": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "CredentialsRequest": {
+                "properties": {
+                    "password": {
+                        "example": "correct horse battery staple",
+                        "type": "string"
+                    },
+                    "username": {
+                        "example": "client-01",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "FailureDoc": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "data": {},
+                    "message": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "Fee": {
+                "properties": {
+                    "direction": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "paymentMethod": {
+                        "example": "GLOBAL,BANK,MOBILEMONEY",
+                        "type": "string"
+                    },
+                    "ranges": {
+                        "items": {
+                            "$ref": "#/components/schemas/FeeRange"
+                        },
+                        "type": "array"
+                    },
+                    "type": {
+                        "example": "RANGE,FIXED,PERCENT",
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "FeeRange": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "maximumAmount": {
+                        "type": "number"
+                    },
+                    "minimumAmount": {
+                        "type": "number"
+                    },
+                    "type": {
+                        "example": "FIXED,PERCENT",
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "FeeRangeRequest": {
+                "properties": {
+                    "maximumAmount": {
+                        "type": "number"
+                    },
+                    "minimumAmount": {
+                        "type": "number"
+                    },
+                    "type": {
+                        "example": "FIXED,PERCENT",
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "type": "object"
+            },
+            "FeeRequest": {
+                "properties": {
+                    "direction": {
+                        "type": "string"
+                    },
+                    "paymentMethod": {
+                        "type": "string"
+                    },
+                    "ranges": {
+                        "items": {
+                            "$ref": "#/components/schemas/FeeRangeRequest"
+                        },
+                        "type": "array"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "direction",
+                    "paymentMethod",
+                    "type"
+                ],
+                "type": "object"
+            },
+            "GetQuoteDTO": {
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "destinationCcy": {
+                        "type": "string"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "sourceCcy": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "destinationCcy",
+                    "identifier",
+                    "sourceCcy"
+                ],
+                "type": "object"
+            },
+            "GetQuoteResponse": {
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "direction": {
+                        "type": "string"
+                    },
+                    "exchangeRate": {
+                        "type": "number"
+                    },
+                    "expiresAt": {
+                        "type": "string"
+                    },
+                    "fee": {
+                        "type": "number"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "receiveAmount": {
+                        "type": "number"
+                    },
+                    "receiveCurrency": {
+                        "type": "string"
+                    },
+                    "sendCurrency": {
+                        "type": "string"
+                    },
+                    "totalAmount": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "identifier"
+                ],
+                "type": "object"
+            },
+            "PaymentInstructionsRequest": {
+                "properties": {
+                    "direction": {
+                        "example": "GHS_XOF",
+                        "type": "string"
+                    },
+                    "method": {
+                        "description": "Method is the payment method ID, alias, or name as listed by the\npayment methods endpoint (e.g. \"MTN\").",
+                        "example": "MTN",
+                        "maxLength": 128,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "direction",
+                    "method"
+                ],
+                "type": "object"
+            },
+            "PaymentInstructionsResponse": {
+                "properties": {
+                    "account": {
+                        "example": "0244000000",
+                        "type": "string"
+                    },
+                    "alias": {
+                        "example": "MTN",
+                        "type": "string"
+                    },
+                    "currency": {
+                        "example": "GHS",
+                        "type": "string"
+                    },
+                    "direction": {
+                        "example": "GHS_XOF",
+                        "type": "string"
+                    },
+                    "method": {
+                        "example": "MTN Mobile Money",
+                        "type": "string"
+                    },
+                    "providerName": {
+                        "example": "MTN Ghana",
+                        "type": "string"
+                    },
+                    "referenceFormat": {
+                        "example": "KP-{id}",
+                        "type": "string"
+                    },
+                    "type": {
+                        "example": "MOBILEMONEY,BANK",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PaymentMethodResponse": {
+                "properties": {
+                    "alias": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "providerId": {
+                        "type": "string"
+                    },
+                    "referenceFormat": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PaymentProviderRequest": {
+                "properties": {
+                    "code": {
+                        "example": "PAYSTACK",
+                        "type": "string"
+                    },
+                    "name": {
+                        "example": "Paystack",
+                        "type": "string"
+                    },
+                    "status": {
+                        "enum": [
+                            "ACTIVE",
+                            "DISABLED"
+                        ],
+                        "example": "ACTIVE",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PaymentProviderResponse": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "paymentMethods": {
+                        "items": {
+                            "$ref": "#/components/schemas/CreatePaymentMethodResponse"
+                        },
+                        "type": "array"
+                    },
+                    "status": {
+                        "example": "ACTIVE,DISABLED",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Quote": {
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "direction": {
+                        "type": "string"
+                    },
+                    "expiresAt": {
+                        "type": "string"
+                    },
+                    "fees": {
+                        "$ref": "#/components/schemas/Fee"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "rate": {
+                        "$ref": "#/components/schemas/Rate"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Rate": {
+                "properties": {
+                    "buyRate": {
+                        "type": "number"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "crossRate": {
+                        "type": "number"
+                    },
+                    "direction": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "midRate": {
+                        "type": "number"
+                    },
+                    "sellRate": {
+                        "type": "number"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RateObject": {
+                "properties": {
+                    "base": {
+                        "example": "USD",
+                        "type": "string"
+                    },
+                    "date": {
+                        "example": "2026-12-05",
+                        "type": "string"
+                    },
+                    "quote": {
+                        "example": "GHS",
+                        "type": "string"
+                    },
+                    "rate": {
+                        "example": 12.5,
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "Sender": {
+                "properties": {
+                    "address": {
+                        "type": "string"
+                    },
+                    "mobileNumber": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "maxLength": 128,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "type": "object"
+            },
+            "SignUpResponse": {
+                "properties": {
+                    "api_key": {
+                        "type": "string"
+                    },
+                    "roles": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "SuccessDoc": {
+                "properties": {
+                    "data": {},
+                    "message": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "TokenResponse": {
+                "properties": {
+                    "access_token": {
+                        "type": "string"
+                    },
+                    "expires_in": {
+                        "example": 3600,
+                        "type": "integer"
+                    },
+                    "token_type": {
+                        "example": "Bearer",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TransferRequest": {
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "beneficiary": {
+                        "$ref": "#/components/schemas/Beneficiary"
+                    },
+                    "direction": {
+                        "type": "string"
+                    },
+                    "identifier": {
+                        "description": "how the quote is resolved",
+                        "maxLength": 128,
+                        "type": "string"
+                    },
+                    "reference": {
+                        "maxLength": 64,
+                        "type": "string"
+                    },
+                    "sender": {
+                        "$ref": "#/components/schemas/Sender"
+                    },
+                    "status": {
+                        "description": "Status is ignored on create (a transfer always starts in DRAFT) and\napplied on update when provided.",
+                        "enum": [
+                            "DRAFT",
+                            "AWAITING_PAYMENT",
+                            "PAYMENT_SUBMITTED",
+                            "PAYMENT_REJECTED",
+                            "PAYMENT_CONFIRMED",
+                            "PAYOUT_IN_PROGRESS",
+                            "PAID",
+                            "FAILED",
+                            "CANCELLED",
+                            "EXPIRED"
+                        ],
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "beneficiary",
+                    "direction",
+                    "identifier",
+                    "reference",
+                    "sender"
+                ],
+                "type": "object"
+            },
+            "TransferResponse": {
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "beneficiary": {
+                        "$ref": "#/components/schemas/Beneficiary"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "direction": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "quote": {
+                        "$ref": "#/components/schemas/GetQuoteResponse"
+                    },
+                    "reference": {
+                        "type": "string"
+                    },
+                    "sender": {
+                        "$ref": "#/components/schemas/Sender"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "User": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "mobileNumber": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "UserRequest": {
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "mobileNumber": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "identifier",
+                    "mobileNumber",
+                    "name"
+                ],
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "in": "header",
+                "name": "X-API-Key",
+                "type": "apiKey"
+            },
+            "BearerAuth": {
+                "description": "Use the value \"Bearer \u003ctoken\u003e\".",
+                "in": "header",
+                "name": "Authorization",
+                "type": "apiKey"
+            }
+        }
+    },
+    "info": {
+        "contact": {},
+        "description": "API documentation for KupaPay. Protected /api/v1 routes accept an API key or a Bearer JWT; sign-up and token issuance are public.",
+        "title": "KupaPay API",
+        "version": "1.0"
+    },
+    "openapi": "3.0.3",
+    "paths": {
+        "/api/v1/auth/signup": {
+            "post": {
+                "description": "Creates an account, returning a generated API key once. The API key is stored as a hash.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CredentialsRequest"
+                            }
+                        }
+                    },
+                    "description": "Client credentials",
+                    "required": true,
+                    "x-originalParamName": "credentials"
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/SignUpResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "Register a client",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/v1/auth/token": {
+            "post": {
+                "description": "Exchanges a registered username and password for a signed JWT.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CredentialsRequest"
+                            }
+                        }
+                    },
+                    "description": "Client credentials",
+                    "required": true,
+                    "x-originalParamName": "credentials"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TokenResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "Create a JWT",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/v1/fees": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Fee"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List fees",
+                "tags": [
+                    "fees"
+                ]
+            },
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FeeRequest"
+                            }
+                        }
+                    },
+                    "description": "Fee details",
+                    "required": true,
+                    "x-originalParamName": "fee"
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Fee"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    }
+                },
+                "summary": "Create a fee",
+                "tags": [
+                    "fees"
+                ]
+            }
+        },
+        "/api/v1/fees/{id}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Fee UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessDoc"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Delete a fee",
+                "tags": [
+                    "fees"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Fee UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Fee"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Get a fee by ID",
+                "tags": [
+                    "fees"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Fee UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FeeRequest"
+                            }
+                        }
+                    },
+                    "description": "Updated fee details",
+                    "required": true,
+                    "x-originalParamName": "fee"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Fee"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Update a fee",
+                "tags": [
+                    "fees"
+                ]
+            }
+        },
+        "/api/v1/payment/instruction": {
+            "post": {
+                "description": "Returns the pool account a sender must pay into, along with the method and provider details, for the chosen payment method and direction.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentInstructionsRequest"
+                            }
+                        }
+                    },
+                    "description": "Payment method choice",
+                    "required": true,
+                    "x-originalParamName": "instructions"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PaymentInstructionsResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Get payment instructions for a payment method",
+                "tags": [
+                    "payment-instructions"
+                ]
+            }
+        },
+        "/api/v1/payment/methods": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/CreatePaymentMethodResponse"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List payment methods",
+                "tags": [
+                    "payment-methods"
+                ]
+            },
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePaymentMethodRequest"
+                            }
+                        }
+                    },
+                    "description": "Payment method details",
+                    "required": true,
+                    "x-originalParamName": "method"
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/CreatePaymentMethodResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    }
+                },
+                "summary": "Create a payment method",
+                "tags": [
+                    "payment-methods"
+                ]
+            }
+        },
+        "/api/v1/payment/methods/sm": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/PaymentMethodResponse"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List payment methods",
+                "tags": [
+                    "payment-methods"
+                ]
+            }
+        },
+        "/api/v1/payment/methods/{id}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Payment method UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessDoc"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Delete a payment method",
+                "tags": [
+                    "payment-methods"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Payment method UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/CreatePaymentMethodResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Get a payment method by ID",
+                "tags": [
+                    "payment-methods"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Payment method UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePaymentMethodRequest"
+                            }
+                        }
+                    },
+                    "description": "Updated payment method details",
+                    "required": true,
+                    "x-originalParamName": "method"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/CreatePaymentMethodResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Update a payment method",
+                "tags": [
+                    "payment-methods"
+                ]
+            }
+        },
+        "/api/v1/payment/providers": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/PaymentProviderResponse"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List payment providers with their methods",
+                "tags": [
+                    "payment-providers"
+                ]
+            },
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentProviderRequest"
+                            }
+                        }
+                    },
+                    "description": "Payment provider details",
+                    "required": true,
+                    "x-originalParamName": "provider"
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PaymentProviderResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    }
+                },
+                "summary": "Create a payment provider",
+                "tags": [
+                    "payment-providers"
+                ]
+            }
+        },
+        "/api/v1/payment/providers/{id}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Payment provider ID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessDoc"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    }
+                },
+                "summary": "Delete a payment provider",
+                "tags": [
+                    "payment-providers"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Payment provider ID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PaymentProviderResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Get a payment provider by ID",
+                "tags": [
+                    "payment-providers"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Payment provider ID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentProviderRequest"
+                            }
+                        }
+                    },
+                    "description": "Updated payment provider details",
+                    "required": true,
+                    "x-originalParamName": "provider"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PaymentProviderResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Update a payment provider",
+                "tags": [
+                    "payment-providers"
+                ]
+            }
+        },
+        "/api/v1/payment/transfers": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/TransferResponse"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List transfers",
+                "tags": [
+                    "transfers"
+                ]
+            },
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransferRequest"
+                            }
+                        }
+                    },
+                    "description": "Transfer details",
+                    "required": true,
+                    "x-originalParamName": "transfer"
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TransferResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
+                    "410": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Gone"
+                    }
+                },
+                "summary": "Create a transfer",
+                "tags": [
+                    "transfers"
+                ]
+            }
+        },
+        "/api/v1/payment/transfers/{id}": {
+            "delete": {
+                "description": "Soft-deletes the transfer so its reference stays auditable.",
+                "parameters": [
+                    {
+                        "description": "Transfer UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessDoc"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Delete a transfer",
+                "tags": [
+                    "transfers"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Transfer UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TransferResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Get a transfer by ID",
+                "tags": [
+                    "transfers"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Transfer UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransferRequest"
+                            }
+                        }
+                    },
+                    "description": "Updated transfer details",
+                    "required": true,
+                    "x-originalParamName": "transfer"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TransferResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
+                    "410": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Gone"
+                    }
+                },
+                "summary": "Update a transfer",
+                "tags": [
+                    "transfers"
+                ]
+            }
+        },
+        "/api/v1/quotes": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Quote"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List active exchange quotes",
+                "tags": [
+                    "quotes"
+                ]
+            },
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GetQuoteDTO"
+                            }
+                        }
+                    },
+                    "description": "Quote request",
+                    "required": true,
+                    "x-originalParamName": "quote"
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/GetQuoteResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    }
+                },
+                "summary": "Create an exchange quote",
+                "tags": [
+                    "quotes"
+                ]
+            }
+        },
+        "/api/v1/quotes/{id}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Quote UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessDoc"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Delete an exchange quote",
+                "tags": [
+                    "quotes"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Quote UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Quote"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "410": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Gone"
+                    }
+                },
+                "summary": "Get an exchange quote",
+                "tags": [
+                    "quotes"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Quote UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GetQuoteDTO"
+                            }
+                        }
+                    },
+                    "description": "Updated quote request",
+                    "required": true,
+                    "x-originalParamName": "quote"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Quote"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "410": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Gone"
+                    }
+                },
+                "summary": "Refresh an exchange quote",
+                "tags": [
+                    "quotes"
+                ]
+            }
+        },
+        "/api/v1/rates": {
+            "get": {
+                "description": "Returns USD-based exchange rates for the given quote currency from the upstream rate provider.",
+                "parameters": [
+                    {
+                        "description": "Quote currency code",
+                        "in": "query",
+                        "name": "quoteCcy",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/RateObject"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "List exchange rates for a quote currency",
+                "tags": [
+                    "rates"
+                ]
+            }
+        },
+        "/api/v1/rates/exchange": {
+            "get": {
+                "description": "Returns the buy, mid, and sell rates for the pair. Rates are resolved from the store, or computed from the upstream provider and persisted on first use.",
+                "parameters": [
+                    {
+                        "description": "Source currency code",
+                        "in": "query",
+                        "name": "fromCcy",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Destination currency code",
+                        "in": "query",
+                        "name": "toCcy",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Rate"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "summary": "Get the exchange rate for a currency pair",
+                "tags": [
+                    "rates"
+                ]
+            }
+        },
+        "/api/v1/users": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/User"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List users",
+                "tags": [
+                    "users"
+                ]
+            },
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserRequest"
+                            }
+                        }
+                    },
+                    "description": "User details",
+                    "required": true,
+                    "x-originalParamName": "user"
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/User"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    }
+                },
+                "summary": "Create a user",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/api/v1/users/{id}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "User UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessDoc"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Delete a user",
+                "tags": [
+                    "users"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "User UUID or identifier",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/User"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Get a user by ID or identifier",
+                "tags": [
+                    "users"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "User UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserRequest"
+                            }
+                        }
+                    },
+                    "description": "Updated user details",
+                    "required": true,
+                    "x-originalParamName": "user"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/User"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    }
+                },
+                "summary": "Update a user",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/health": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessDoc"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Check API health",
+                "tags": [
+                    "Infrastructure"
+                ]
+            }
+        }
+    },
+    "servers": [
+        {
+            "url": "/"
+        }
+    ]
+}

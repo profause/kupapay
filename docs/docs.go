@@ -2228,7 +2228,7 @@ const docTemplate = `{
                         "ACTIVE",
                         "DISABLED"
                     ],
-                    "example": "ACTIVE,DISABLED"
+                    "example": "ACTIVE"
                 }
             }
         },

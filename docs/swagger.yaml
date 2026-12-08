@@ -286,7 +286,7 @@ definitions:
         enum:
         - ACTIVE
         - DISABLED
-        example: ACTIVE,DISABLED
+        example: ACTIVE
         type: string
     type: object
   PaymentProviderResponse:
