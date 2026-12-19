@@ -14,8 +14,8 @@ var ErrInvalidPaymentMethod = errors.New("payment method fields are invalid")
 type Service interface {
 	Create(ctx context.Context, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*CreatePaymentMethodResponse, error)
-	List(ctx context.Context) ([]CreatePaymentMethodResponse, error)
-	ListSm(ctx context.Context) ([]PaymentMethodResponse, error)
+	List(ctx context.Context, filter *PaymentMethodFilter) ([]CreatePaymentMethodResponse, error)
+	ListSm(ctx context.Context, filter *PaymentMethodFilter) ([]PaymentMethodResponse, error)
 
 	Update(ctx context.Context, id uuid.UUID, request CreatePaymentMethodRequest) (*CreatePaymentMethodResponse, error)
 	Delete(ctx context.Context, id uuid.UUID) error
@@ -53,12 +53,12 @@ func (s *service) GetByID(ctx context.Context, id uuid.UUID) (*CreatePaymentMeth
 	return s.store.GetByID(ctx, id)
 }
 
-func (s *service) List(ctx context.Context) ([]CreatePaymentMethodResponse, error) {
-	return s.store.List(ctx)
+func (s *service) List(ctx context.Context, filter *PaymentMethodFilter) ([]CreatePaymentMethodResponse, error) {
+	return s.store.List(ctx, filter)
 }
 
-func (s *service) ListSm(ctx context.Context) ([]PaymentMethodResponse, error) {
-	paymentMethods, err := s.store.List(ctx)
+func (s *service) ListSm(ctx context.Context, filter *PaymentMethodFilter) ([]PaymentMethodResponse, error) {
+	paymentMethods, err := s.store.List(ctx, filter)
 	if err != nil {
 		return nil, err
 	}

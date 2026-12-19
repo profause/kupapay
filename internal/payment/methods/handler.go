@@ -83,7 +83,11 @@ func (h *Handler) GetByID(c fiber.Ctx) error {
 // @Success 200 {object} apiresponse.SuccessDoc{data=[]CreatePaymentMethodResponse}
 // @Router /api/v1/payment/methods [get]
 func (h *Handler) List(c fiber.Ctx) error {
-	methods, err := h.service.List(c.Context())
+	var filter PaymentMethodFilter
+	if err := h.validator.BindQueryAndValidate(c, &filter); err != nil {
+		return apiresponse.Failure(c, fiber.StatusBadRequest, "Invalid query parameters")
+	}
+	methods, err := h.service.List(c.Context(), &filter)
 	if err != nil {
 		return h.handleError(c, err)
 	}
@@ -97,7 +101,13 @@ func (h *Handler) List(c fiber.Ctx) error {
 // @Success 200 {object} apiresponse.SuccessDoc{data=[]PaymentMethodResponse}
 // @Router /api/v1/payment/methods/sm [get]
 func (h *Handler) ListSm(c fiber.Ctx) error {
-	methods, err := h.service.ListSm(c.Context())
+
+	var filter PaymentMethodFilter
+	if err := h.validator.BindQueryAndValidate(c, &filter); err != nil {
+		return apiresponse.Failure(c, fiber.StatusBadRequest, "Invalid query parameters")
+	}
+
+	methods, err := h.service.ListSm(c.Context(), &filter)
 	if err != nil {
 		return h.handleError(c, err)
 	}

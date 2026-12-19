@@ -117,3 +117,11 @@ func (model *CreatePaymentMethodResponse) ToShortResponse() *PaymentMethodRespon
 		ReferenceFormat: model.ReferenceFormat,
 	}
 }
+
+type PaymentMethodFilter struct {
+	search            string `query:"search"`
+	Name              string `query:"name"`
+	Type              string `query:"type"`
+	SupportedCurrency string `query:"currency"`
+	Status            string `query:"status"`
+}

@@ -102,12 +102,26 @@ func (s *Store) GetByID(ctx context.Context, id uuid.UUID) (*CreatePaymentMethod
 	return model.ToResponse(), nil
 }
 
-func (s *Store) List(ctx context.Context) ([]CreatePaymentMethodResponse, error) {
+func (s *Store) List(ctx context.Context, filter *PaymentMethodFilter) ([]CreatePaymentMethodResponse, error) {
 	models := make([]PaymentMethodModel, 0)
-	if err := s.db.NewSelect().
-		Model(&models).
-		Order("payment_method.created_at DESC").
-		Scan(ctx); err != nil {
+	query := s.db.NewSelect().Model(&models).Order("payment_method.created_at DESC")
+
+	if filter != nil {
+		if filter.Name != "" {
+			query = query.Where("payment_method.name ILIKE ? AND status = 'ACTIVE'", "%"+filter.Name+"%")
+		}
+		if filter.Type != "" {
+			query = query.Where("payment_method.type = ? AND status = 'ACTIVE'", filter.Type)
+		}
+		if filter.SupportedCurrency != "" {
+			query = query.Where("payment_method.supported_currency = ? AND status = 'ACTIVE'", filter.SupportedCurrency)
+		}
+		if filter.Status != "" {
+			query = query.Where("payment_method.status = ? AND status = 'ACTIVE'", filter.Status)
+		}
+	}
+
+	if err := query.Scan(ctx); err != nil {
 		return nil, fmt.Errorf("select payment methods: %w", err)
 	}
 
