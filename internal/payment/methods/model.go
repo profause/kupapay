@@ -123,5 +123,6 @@ type PaymentMethodFilter struct {
 	Name              string `query:"name"`
 	Type              string `query:"type"`
 	SupportedCurrency string `query:"currency"`
+	Direction         string `query:"direction" example:"XOF_GHS,GHS_XOF"`
 	Status            string `query:"status"`
 }

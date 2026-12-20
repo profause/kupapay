@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -118,6 +119,12 @@ func (s *Store) List(ctx context.Context, filter *PaymentMethodFilter) ([]Create
 		}
 		if filter.Status != "" {
 			query = query.Where("payment_method.status = ? AND status = 'ACTIVE'", filter.Status)
+		}
+		if filter.Direction != "" {
+
+			ccy := strings.Split(filter.Direction, "_")[1]
+
+			query = query.Where("payment_method.supported_currency = ? AND status = 'ACTIVE'", ccy)
 		}
 	}
 
