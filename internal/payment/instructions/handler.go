@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/google/uuid"
 	"github.com/profause/kupapay/pkg/apiresponse"
 	"github.com/profause/kupapay/pkg/logger"
 	"github.com/profause/kupapay/pkg/validation"
@@ -50,18 +51,67 @@ func (h *Handler) Get(c fiber.Ctx) error {
 		return h.validator.ErrorResponse(c, err)
 	}
 
-	instructions, err := h.service.Instructions(c.Context(), request)
+	instructions, err := h.service.Instruction(c.Context(), request)
 	if err != nil {
 		return h.handleError(c, err)
 	}
 	return apiresponse.Success(c, http.StatusOK, instructions, "Payment instructions retrieved")
 }
 
+// Create godoc
+// @Summary Create a payment instruction
+// @Tags payment-instructions
+// @Accept json
+// @Produce json
+// @Param instructions body CreatePaymentInstructionRequest true "Payment instruction details"
+// @Success 201 {object} apiresponse.SuccessDoc{data=PaymentInstructionResponse}
+// @Failure 400 {object} apiresponse.FailureDoc
+// @Failure 404 {object} apiresponse.FailureDoc
+// @Router /api/v1/payment/instructions [post]
+func (h *Handler) Create(c fiber.Ctx) error {
+	var request CreatePaymentInstructionRequest
+	if err := h.validator.BindAndValidate(c, &request); err != nil {
+		return h.validator.ErrorResponse(c, err)
+	}
+	created, err := h.service.Create(c.Context(), request)
+	if err != nil {
+		return h.handleError(c, err)
+	}
+	return apiresponse.Success(c, http.StatusCreated, created, "Payment instruction created")
+}
+
+// Update godoc
+// @Summary Update a payment instruction
+// @Tags payment-instructions
+// @Accept json
+// @Produce json
+// @Param id path string true "Payment instruction UUID"
+// @Param instructions body CreatePaymentInstructionRequest true "Updated payment instruction details"
+// @Success 200 {object} apiresponse.SuccessDoc{data=PaymentInstructionResponse}
+// @Failure 400 {object} apiresponse.FailureDoc
+// @Failure 404 {object} apiresponse.FailureDoc
+// @Router /api/v1/payment/instructions/{id} [put]
+func (h *Handler) Update(c fiber.Ctx) error {
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil {
+		return apiresponse.Failure(c, http.StatusBadRequest, "Invalid payment instruction ID")
+	}
+	var request CreatePaymentInstructionRequest
+	if err := h.validator.BindAndValidate(c, &request); err != nil {
+		return h.validator.ErrorResponse(c, err)
+	}
+	updated, err := h.service.Update(c.Context(), id, request)
+	if err != nil {
+		return h.handleError(c, err)
+	}
+	return apiresponse.Success(c, http.StatusOK, updated, "Payment instruction updated")
+}
+
 func (h *Handler) handleError(c fiber.Ctx, err error) error {
 	switch {
-	case errors.Is(err, ErrInvalidInstructions):
+	case errors.Is(err, ErrInvalidInstructions), errors.Is(err, ErrInvalidPaymentInstruction):
 		return apiresponse.Failure(c, http.StatusBadRequest, err.Error())
-	case errors.Is(err, ErrNotFound):
+	case errors.Is(err, ErrNotFound), errors.Is(err, ErrInstructionNotFound):
 		return apiresponse.Failure(c, http.StatusNotFound, err.Error())
 	default:
 		if h.logger != nil {

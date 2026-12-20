@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	methods "github.com/profause/kupapay/internal/payment/methods"
@@ -15,7 +16,10 @@ import (
 	"go.uber.org/fx"
 )
 
-var ErrNotFound = errors.New("payment method not found")
+var (
+	ErrNotFound            = errors.New("payment method not found")
+	ErrInstructionNotFound = errors.New("payment instruction not found")
+)
 
 type Store struct {
 	db *bun.DB
@@ -41,7 +45,18 @@ func NewStore(p StoreParams) (*Store, error) {
 	if p.Providers == nil {
 		return nil, errors.New("payment provider store is required")
 	}
-	return &Store{db: p.DB.DB}, nil
+	store := &Store{db: p.DB.DB}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if _, err := store.db.NewCreateTable().
+		Model((*PaymentInstructionModel)(nil)).
+		IfNotExists().
+		WithForeignKeys().
+		Exec(ctx); err != nil {
+		return nil, fmt.Errorf("create payment instructions table: %w", err)
+	}
+	return store, nil
 }
 
 // GetActiveMethod resolves an active payment method for the currency by ID,
@@ -94,4 +109,126 @@ func (s *Store) GetActiveMethod(ctx context.Context, currency, method string) (*
 		return nil, fmt.Errorf("select payment provider: %w", err)
 	}
 	return resolved, nil
+}
+
+// GetInstruction resolves the stored payment instruction for a direction and
+// active payment method by ID, alias, or name. It attaches the resolved method
+// and provider details needed to render the instruction response.
+func (s *Store) GetInstruction(ctx context.Context, direction, method string) (*ResolvedInstruction, error) {
+	_, currency, _ := strings.Cut(direction, "_")
+	resolved, err := s.GetActiveMethod(ctx, currency, method)
+	if err != nil {
+		return nil, err
+	}
+
+	instruction := new(PaymentInstructionModel)
+	err = s.db.NewSelect().
+		Model(instruction).
+		Where("pi.direction = ?", direction).
+		Where("pi.method_id = ?", resolved.Method.ID).
+		Order("pi.created_at DESC").
+		Limit(1).
+		Scan(ctx)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrInstructionNotFound
+		}
+		return nil, fmt.Errorf("select payment instruction: %w", err)
+	}
+	instruction.Method = &resolved.Method
+	return &ResolvedInstruction{Instruction: *instruction, Provider: resolved.Provider}, nil
+}
+
+func (s *Store) Create(ctx context.Context, request CreatePaymentInstructionRequest) (*CreatePaymentInstructionResponse, error) {
+	methodID, err := uuid.Parse(request.MethodID)
+	if err != nil {
+		return nil, ErrInvalidPaymentInstruction
+	}
+	if err := s.requireMethod(ctx, methodID); err != nil {
+		return nil, err
+	}
+
+	now := time.Now().UTC()
+	model := &PaymentInstructionModel{
+		UUID:            uuid.New(),
+		Direction:       request.Direction,
+		MethodID:        methodID,
+		Account:         request.Account,
+		AccountName:     request.AccountName,
+		ReferenceFormat: request.ReferenceFormat,
+		Provider:        request.Provider,
+		CreatedAt:       now,
+		UpdatedAt:       now,
+	}
+	if _, err := s.db.NewInsert().Model(model).Exec(ctx); err != nil {
+		return nil, fmt.Errorf("insert payment instruction: %w", err)
+	}
+	return model.ToResponse(), nil
+}
+
+func (s *Store) Update(ctx context.Context, id uuid.UUID, request CreatePaymentInstructionRequest) (*CreatePaymentInstructionResponse, error) {
+	methodID, err := uuid.Parse(request.MethodID)
+	if err != nil {
+		return nil, ErrInvalidPaymentInstruction
+	}
+	if err := s.requireMethod(ctx, methodID); err != nil {
+		return nil, err
+	}
+
+	model := &PaymentInstructionModel{
+		UUID:            id,
+		Direction:       request.Direction,
+		MethodID:        methodID,
+		Account:         request.Account,
+		AccountName:     request.AccountName,
+		ReferenceFormat: request.ReferenceFormat,
+		Provider:        request.Provider,
+		UpdatedAt:       time.Now().UTC(),
+	}
+	result, err := s.db.NewUpdate().
+		Model(model).
+		Column(
+			"direction",
+			"method_id",
+			"account",
+			"account_name",
+			"reference_format",
+			"provider",
+			"updated_at",
+		).
+		Where("uuid = ?", id).
+		Exec(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("update payment instruction: %w", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return nil, fmt.Errorf("get updated payment instruction rows affected: %w", err)
+	}
+	if rows == 0 {
+		return nil, ErrInstructionNotFound
+	}
+
+	updated := new(PaymentInstructionModel)
+	if err := s.db.NewSelect().
+		Model(updated).
+		Where("pi.uuid = ?", id).
+		Scan(ctx); err != nil {
+		return nil, fmt.Errorf("select updated payment instruction: %w", err)
+	}
+	return updated.ToResponse(), nil
+}
+
+func (s *Store) requireMethod(ctx context.Context, methodID uuid.UUID) error {
+	exists, err := s.db.NewSelect().
+		Table("payment_methods").
+		Where("id = ?", methodID).
+		Exists(ctx)
+	if err != nil {
+		return fmt.Errorf("check payment method: %w", err)
+	}
+	if !exists {
+		return ErrNotFound
+	}
+	return nil
 }

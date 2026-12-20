@@ -23,6 +23,29 @@ definitions:
     - name
     - paymentMethod
     type: object
+  CreatePaymentInstructionRequest:
+    properties:
+      account:
+        example: "0244000000"
+        type: string
+      accountName:
+        example: Kupapay Ghana
+        type: string
+      direction:
+        example: GHS_XOF
+        type: string
+      methodId:
+        example: 7e57c1a7-2f37-4a8a-9a1e-6a4e1e2c3b4d
+        type: string
+      referenceFormat:
+        example: KP-{id}
+        type: string
+    required:
+    - account
+    - accountName
+    - direction
+    - methodId
+    type: object
   CreatePaymentMethodRequest:
     properties:
       alias:
@@ -216,6 +239,30 @@ definitions:
     - amount
     - identifier
     type: object
+  PaymentInstructionResponse:
+    properties:
+      account:
+        example: "0244000000"
+        type: string
+      accountName:
+        example: Kupapay Ghana
+        type: string
+      createdAt:
+        type: string
+      direction:
+        example: GHS_XOF
+        type: string
+      methodId:
+        example: 7e57c1a7-2f37-4a8a-9a1e-6a4e1e2c3b4d
+        type: string
+      referenceFormat:
+        example: KP-{id}
+        type: string
+      updatedAt:
+        type: string
+      uuid:
+        type: string
+    type: object
   PaymentInstructionsRequest:
     properties:
       direction:
@@ -236,6 +283,9 @@ definitions:
     properties:
       account:
         example: "0244000000"
+        type: string
+      accountName:
+        example: Kupapay Ghana
         type: string
       alias:
         example: MTN
@@ -754,6 +804,79 @@ paths:
           schema:
             $ref: '#/definitions/FailureDoc'
       summary: Get payment instructions for a payment method
+      tags:
+      - payment-instructions
+  /api/v1/payment/instructions:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment instruction details
+        in: body
+        name: instructions
+        required: true
+        schema:
+          $ref: '#/definitions/CreatePaymentInstructionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/PaymentInstructionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: Create a payment instruction
+      tags:
+      - payment-instructions
+  /api/v1/payment/instructions/{id}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment instruction UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated payment instruction details
+        in: body
+        name: instructions
+        required: true
+        schema:
+          $ref: '#/definitions/CreatePaymentInstructionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/SuccessDoc'
+            - properties:
+                data:
+                  $ref: '#/definitions/PaymentInstructionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/FailureDoc'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/FailureDoc'
+      summary: Update a payment instruction
       tags:
       - payment-instructions
   /api/v1/payment/methods:

@@ -436,6 +436,127 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/payment/instructions": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "payment-instructions"
+                ],
+                "summary": "Create a payment instruction",
+                "parameters": [
+                    {
+                        "description": "Payment instruction details",
+                        "name": "instructions",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/CreatePaymentInstructionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/PaymentInstructionResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payment/instructions/{id}": {
+            "put": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "payment-instructions"
+                ],
+                "summary": "Update a payment instruction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Payment instruction UUID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated payment instruction details",
+                        "name": "instructions",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/CreatePaymentInstructionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/SuccessDoc"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/PaymentInstructionResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/FailureDoc"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/payment/methods": {
             "get": {
                 "produces": [
@@ -1847,6 +1968,37 @@ const docTemplate = `{
                 }
             }
         },
+        "CreatePaymentInstructionRequest": {
+            "type": "object",
+            "required": [
+                "account",
+                "accountName",
+                "direction",
+                "methodId"
+            ],
+            "properties": {
+                "account": {
+                    "type": "string",
+                    "example": "0244000000"
+                },
+                "accountName": {
+                    "type": "string",
+                    "example": "Kupapay Ghana"
+                },
+                "direction": {
+                    "type": "string",
+                    "example": "GHS_XOF"
+                },
+                "methodId": {
+                    "type": "string",
+                    "example": "7e57c1a7-2f37-4a8a-9a1e-6a4e1e2c3b4d"
+                },
+                "referenceFormat": {
+                    "type": "string",
+                    "example": "KP-{id}"
+                }
+            }
+        },
         "CreatePaymentMethodRequest": {
             "type": "object",
             "required": [
@@ -2132,6 +2284,40 @@ const docTemplate = `{
                 }
             }
         },
+        "PaymentInstructionResponse": {
+            "type": "object",
+            "properties": {
+                "account": {
+                    "type": "string",
+                    "example": "0244000000"
+                },
+                "accountName": {
+                    "type": "string",
+                    "example": "Kupapay Ghana"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "direction": {
+                    "type": "string",
+                    "example": "GHS_XOF"
+                },
+                "methodId": {
+                    "type": "string",
+                    "example": "7e57c1a7-2f37-4a8a-9a1e-6a4e1e2c3b4d"
+                },
+                "referenceFormat": {
+                    "type": "string",
+                    "example": "KP-{id}"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "uuid": {
+                    "type": "string"
+                }
+            }
+        },
         "PaymentInstructionsRequest": {
             "type": "object",
             "required": [
@@ -2157,6 +2343,10 @@ const docTemplate = `{
                 "account": {
                     "type": "string",
                     "example": "0244000000"
+                },
+                "accountName": {
+                    "type": "string",
+                    "example": "Kupapay Ghana"
                 },
                 "alias": {
                     "type": "string",

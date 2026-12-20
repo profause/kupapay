@@ -32,6 +32,37 @@
                 ],
                 "type": "object"
             },
+            "CreatePaymentInstructionRequest": {
+                "properties": {
+                    "account": {
+                        "example": "0244000000",
+                        "type": "string"
+                    },
+                    "accountName": {
+                        "example": "Kupapay Ghana",
+                        "type": "string"
+                    },
+                    "direction": {
+                        "example": "GHS_XOF",
+                        "type": "string"
+                    },
+                    "methodId": {
+                        "example": "7e57c1a7-2f37-4a8a-9a1e-6a4e1e2c3b4d",
+                        "type": "string"
+                    },
+                    "referenceFormat": {
+                        "example": "KP-{id}",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "account",
+                    "accountName",
+                    "direction",
+                    "methodId"
+                ],
+                "type": "object"
+            },
             "CreatePaymentMethodRequest": {
                 "properties": {
                     "alias": {
@@ -317,6 +348,40 @@
                 ],
                 "type": "object"
             },
+            "PaymentInstructionResponse": {
+                "properties": {
+                    "account": {
+                        "example": "0244000000",
+                        "type": "string"
+                    },
+                    "accountName": {
+                        "example": "Kupapay Ghana",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "direction": {
+                        "example": "GHS_XOF",
+                        "type": "string"
+                    },
+                    "methodId": {
+                        "example": "7e57c1a7-2f37-4a8a-9a1e-6a4e1e2c3b4d",
+                        "type": "string"
+                    },
+                    "referenceFormat": {
+                        "example": "KP-{id}",
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    },
+                    "uuid": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "PaymentInstructionsRequest": {
                 "properties": {
                     "direction": {
@@ -340,6 +405,10 @@
                 "properties": {
                     "account": {
                         "example": "0244000000",
+                        "type": "string"
+                    },
+                    "accountName": {
+                        "example": "Kupapay Ghana",
                         "type": "string"
                     },
                     "alias": {
@@ -1215,6 +1284,145 @@
                     }
                 },
                 "summary": "Get payment instructions for a payment method",
+                "tags": [
+                    "payment-instructions"
+                ]
+            }
+        },
+        "/api/v1/payment/instructions": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePaymentInstructionRequest"
+                            }
+                        }
+                    },
+                    "description": "Payment instruction details",
+                    "required": true,
+                    "x-originalParamName": "instructions"
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PaymentInstructionResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Create a payment instruction",
+                "tags": [
+                    "payment-instructions"
+                ]
+            }
+        },
+        "/api/v1/payment/instructions/{id}": {
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Payment instruction UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePaymentInstructionRequest"
+                            }
+                        }
+                    },
+                    "description": "Updated payment instruction details",
+                    "required": true,
+                    "x-originalParamName": "instructions"
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessDoc"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PaymentInstructionResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FailureDoc"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    }
+                },
+                "summary": "Update a payment instruction",
                 "tags": [
                     "payment-instructions"
                 ]
