@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 	methods "github.com/profause/kupapay/internal/payment/methods"
 	providers "github.com/profause/kupapay/internal/payment/providers"
+	transfer "github.com/profause/kupapay/internal/payment/transfer"
 	"github.com/profause/kupapay/pkg/database"
 	"github.com/uptrace/bun"
 	"go.uber.org/fx"
@@ -29,10 +30,11 @@ type StoreParams struct {
 	fx.In
 
 	DB *database.PostgresSQL
-	// Methods and Providers ensure their tables exist before this store reads
-	// from them.
+	// Methods, Providers, and Transfers ensure their tables exist before this
+	// store reads from them.
 	Methods   *methods.Store
 	Providers *providers.Store
+	Transfers *transfer.Store
 }
 
 func NewStore(p StoreParams) (*Store, error) {
@@ -44,6 +46,9 @@ func NewStore(p StoreParams) (*Store, error) {
 	}
 	if p.Providers == nil {
 		return nil, errors.New("payment provider store is required")
+	}
+	if p.Transfers == nil {
+		return nil, errors.New("transfer store is required")
 	}
 	store := &Store{db: p.DB.DB}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -137,6 +142,28 @@ func (s *Store) GetInstruction(ctx context.Context, direction, method string) (*
 	}
 	instruction.Method = &resolved.Method
 	return &ResolvedInstruction{Instruction: *instruction, Provider: resolved.Provider}, nil
+}
+
+// GetDraftTransfer returns the most recent non-deleted draft transfer for an
+// identifier and direction, or nil when none matches.
+func (s *Store) GetDraftTransfer(ctx context.Context, identifier, direction string) (*transfer.TransferModel, error) {
+	model := new(transfer.TransferModel)
+	err := s.db.NewSelect().
+		Model(model).
+		Where("transfers.identifier = ?", identifier).
+		Where("transfers.direction = ?", direction).
+		Where("transfers.status = ?", transfer.StatusDraft).
+		Where("transfers.deleted_at IS NULL").
+		Order("transfers.created_at DESC").
+		Limit(1).
+		Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("select draft transfer: %w", err)
+	}
+	return model, nil
 }
 
 func (s *Store) Create(ctx context.Context, request CreatePaymentInstructionRequest) (*CreatePaymentInstructionResponse, error) {

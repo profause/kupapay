@@ -3,6 +3,7 @@ package transfer
 import (
 	"context"
 	"errors"
+	"regexp"
 	"testing"
 	"time"
 
@@ -145,6 +146,25 @@ func TestServiceCreateCreatesDraftTransfer(t *testing.T) {
 	if createRequest.Identifier != "merchant-1" || !createRequest.Amount.Equal(request.Amount) ||
 		createRequest.SourceCcy != "GHS" || createRequest.DestinationCcy != "XOF" {
 		t.Errorf("quote create request = %+v", createRequest)
+	}
+}
+
+func TestServiceCreateGeneratesReconciliationID(t *testing.T) {
+	store := new(storeStub)
+	svc := newServiceUnderTest(store, &quoteSourceStub{created: pricedQuote()})
+
+	got, err := svc.Create(context.Background(), validTransferRequest())
+	if err != nil {
+		t.Fatalf("Create() error = %v", err)
+	}
+	if store.created == nil {
+		t.Fatal("Create() did not persist a transfer")
+	}
+	if !regexp.MustCompile(`^\d{8}$`).MatchString(store.created.ReconcilisationID) {
+		t.Errorf("stored reconciliation ID = %q, want 8 digits", store.created.ReconcilisationID)
+	}
+	if got.ReconcilisationID != store.created.ReconcilisationID {
+		t.Errorf("response reconciliation ID = %q, want %q", got.ReconcilisationID, store.created.ReconcilisationID)
 	}
 }
 

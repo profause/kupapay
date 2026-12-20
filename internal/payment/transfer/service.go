@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -20,7 +22,10 @@ var (
 	ErrQuoteExpired    = errors.New("quote has expired")
 )
 
-var directionPattern = regexp.MustCompile(`^[A-Z]{3}_[A-Z]{3}$`)
+var (
+	directionPattern        = regexp.MustCompile(`^[A-Z]{3}_[A-Z]{3}$`)
+	reconciliationIDPattern = regexp.MustCompile(`^\d{8}$`)
+)
 
 // quoteSource is the narrow quote dependency the transfer service needs.
 // Create returns the active quote for the identifier/amount/direction, or a
@@ -75,19 +80,21 @@ func (s *service) Create(ctx context.Context, request TransferRequest) (*Transfe
 		return nil, err
 	}
 
+	reconciliationID := rand.Intn(90000000) + 10000000 // random 8-digit number
 	now := s.now().UTC()
 	model := &TransferModel{
-		ID:          uuid.New(),
-		Amount:      request.Amount,
-		Direction:   request.Direction,
-		Reference:   request.Reference,
-		Identifier:  request.Identifier,
-		Beneficiary: request.Beneficiary,
-		Sender:      request.Sender,
-		QuoteID:     pricing.ID,
-		Status:      StatusDraft,
-		CreatedAt:   now,
-		UpdatedAt:   now,
+		ID:                uuid.New(),
+		Amount:            request.Amount,
+		Direction:         request.Direction,
+		Reference:         request.Reference,
+		Identifier:        request.Identifier,
+		Beneficiary:       request.Beneficiary,
+		Sender:            request.Sender,
+		QuoteID:           pricing.ID,
+		Status:            StatusDraft,
+		ReconcilisationID: strconv.Itoa(reconciliationID),
+		CreatedAt:         now,
+		UpdatedAt:         now,
 	}
 
 	created, err := s.store.Create(ctx, model)

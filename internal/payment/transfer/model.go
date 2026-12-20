@@ -66,20 +66,21 @@ type TransferRequest struct {
 }
 
 type TransferModel struct {
-	bun.BaseModel `bun:"table:transfers,alias:transfers"`
-	ID            uuid.UUID         `bun:"id,pk,type:uuid,default:gen_random_uuid()"`
-	Amount        decimal.Decimal   `bun:"amount,type:numeric,notnull"`
-	Direction     string            `bun:"direction,type:varchar,notnull"`
-	Reference     string            `bun:"reference,type:varchar,notnull,unique"`
-	Identifier    string            `bun:"identifier,type:varchar,notnull"` // how the quote is resolved
-	Beneficiary   Beneficiary       `bun:"beneficiary,type:jsonb,notnull"`
-	Sender        Sender            `bun:"sender,type:jsonb,notnull"`
-	QuoteID       uuid.UUID         `bun:"quote_id,type:uuid,notnull"`
-	Quote         *quote.QuoteModel `bun:"rel:belongs-to,join:quote_id=id"`
-	Status        string            `bun:"status,type:varchar,notnull,default:'DRAFT'"`
-	UpdatedAt     time.Time         `bun:"updated_at,type:timestamp,notnull,nullzero,default:current_timestamp"`
-	CreatedAt     time.Time         `bun:"created_at,type:timestamp,notnull,nullzero,default:current_timestamp"`
-	DeletedAt     time.Time         `bun:"deleted_at,type:timestamp,nullzero"`
+	bun.BaseModel     `bun:"table:transfers,alias:transfers"`
+	ID                uuid.UUID         `bun:"id,pk,type:uuid,default:gen_random_uuid()"`
+	Amount            decimal.Decimal   `bun:"amount,type:numeric,notnull"`
+	Direction         string            `bun:"direction,type:varchar,notnull"`
+	Reference         string            `bun:"reference,type:varchar,notnull,unique"`
+	Identifier        string            `bun:"identifier,type:varchar,notnull"` // how the quote is resolved
+	Beneficiary       Beneficiary       `bun:"beneficiary,type:jsonb,notnull"`
+	Sender            Sender            `bun:"sender,type:jsonb,notnull"`
+	QuoteID           uuid.UUID         `bun:"quote_id,type:uuid,notnull"`
+	Quote             *quote.QuoteModel `bun:"rel:belongs-to,join:quote_id=id"`
+	Status            string            `bun:"status,type:varchar,notnull,default:'DRAFT'"`
+	UpdatedAt         time.Time         `bun:"updated_at,type:timestamp,notnull,nullzero,default:current_timestamp"`
+	CreatedAt         time.Time         `bun:"created_at,type:timestamp,notnull,nullzero,default:current_timestamp"`
+	DeletedAt         time.Time         `bun:"deleted_at,type:timestamp,nullzero"`
+	ReconcilisationID string            `bun:"reconciliation_id,type:varchar,nullzero"`
 }
 
 type Beneficiary struct {
@@ -97,33 +98,35 @@ type Sender struct {
 }
 
 type TransferResponse struct {
-	ID          uuid.UUID               `json:"id"`
-	Amount      decimal.Decimal         `json:"amount"`
-	Direction   string                  `json:"direction"`
-	Reference   string                  `json:"reference"`
-	Identifier  string                  `json:"identifier"`
-	Status      string                  `json:"status"`
-	Quote       *quote.GetQuoteResponse `json:"quote,omitempty"`
-	Beneficiary Beneficiary             `json:"beneficiary"`
-	Sender      Sender                  `json:"sender"`
-	CreatedAt   time.Time               `json:"createdAt"`
-	UpdatedAt   time.Time               `json:"updatedAt"`
+	ID                uuid.UUID               `json:"id"`
+	Amount            decimal.Decimal         `json:"amount"`
+	Direction         string                  `json:"direction"`
+	Reference         string                  `json:"reference"`
+	Identifier        string                  `json:"identifier"`
+	Status            string                  `json:"status"`
+	Quote             *quote.GetQuoteResponse `json:"quote,omitempty"`
+	Beneficiary       Beneficiary             `json:"beneficiary"`
+	Sender            Sender                  `json:"sender"`
+	ReconcilisationID string                  `json:"reconciliationId,omitempty"`
+	CreatedAt         time.Time               `json:"createdAt"`
+	UpdatedAt         time.Time               `json:"updatedAt"`
 }
 
 // ToResponse converts the stored model into its API representation. The Quote
 // is included when the relation was loaded with the transfer.
 func (model *TransferModel) ToResponse() (*TransferResponse, error) {
 	response := &TransferResponse{
-		ID:          model.ID,
-		Amount:      model.Amount,
-		Direction:   model.Direction,
-		Reference:   model.Reference,
-		Identifier:  model.Identifier,
-		Status:      model.Status,
-		Beneficiary: model.Beneficiary,
-		Sender:      model.Sender,
-		CreatedAt:   model.CreatedAt,
-		UpdatedAt:   model.UpdatedAt,
+		ID:                model.ID,
+		Amount:            model.Amount,
+		Direction:         model.Direction,
+		Reference:         model.Reference,
+		Identifier:        model.Identifier,
+		Status:            model.Status,
+		Beneficiary:       model.Beneficiary,
+		Sender:            model.Sender,
+		ReconcilisationID: model.ReconcilisationID,
+		CreatedAt:         model.CreatedAt,
+		UpdatedAt:         model.UpdatedAt,
 	}
 	if model.Quote != nil {
 		quoteResponse, err := model.Quote.ToQuoteResponse()

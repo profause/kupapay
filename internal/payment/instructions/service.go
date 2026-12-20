@@ -57,8 +57,18 @@ func (s *service) Instruction(ctx context.Context, request PaymentInstructionsRe
 		return nil, err
 	}
 
-	response := resolved.Instruction.ToInstructionResponse()
+	identifier := strings.TrimSpace(request.Identifier)
+	if identifier != "" {
+		transfer, err := s.store.GetDraftTransfer(ctx, identifier, direction)
+		if err != nil {
+			return nil, err
+		}
+		if transfer != nil {
+			resolved.Instruction.ReferenceFormat = transfer.ReconcilisationID
+		}
+	}
 
+	response := resolved.Instruction.ToInstructionResponse()
 	return response, nil
 }
 

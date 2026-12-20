@@ -55,7 +55,7 @@ func (h *Handler) Get(c fiber.Ctx) error {
 	if err != nil {
 		return h.handleError(c, err)
 	}
-	return apiresponse.Success(c, http.StatusOK, instructions, "Payment instructions retrieved")
+	return apiresponse.Success(c, http.StatusOK, instructions, "Use this information to pay into the account for the chosen payment method with the reference provided")
 }
 
 // Create godoc
