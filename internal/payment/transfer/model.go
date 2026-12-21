@@ -62,7 +62,8 @@ type TransferRequest struct {
 	Sender      Sender          `json:"sender" validate:"required"`
 	// Status is ignored on create (a transfer always starts in DRAFT) and
 	// applied on update when provided.
-	Status string `json:"status,omitempty" validate:"omitempty,oneof=DRAFT AWAITING_PAYMENT PAYMENT_SUBMITTED PAYMENT_REJECTED PAYMENT_CONFIRMED PAYOUT_IN_PROGRESS PAID FAILED CANCELLED EXPIRED"`
+	Status  string `json:"status,omitempty" validate:"omitempty,oneof=DRAFT AWAITING_PAYMENT PAYMENT_SUBMITTED PAYMENT_REJECTED PAYMENT_CONFIRMED PAYOUT_IN_PROGRESS PAID FAILED CANCELLED EXPIRED"`
+	QuoteID string `json:"quoteId,omitempty" validate:"omitempty,uuid"`
 }
 
 type TransferModel struct {
